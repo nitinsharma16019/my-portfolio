@@ -1,0 +1,48 @@
+<section class="section" id="experience">
+  <div class="container">
+    <div class="text-center mb-5" appScrollAnimate>
+      <h2 class="section-title">Professional <span class="gradient-text">Experience</span></h2>
+      <p class="section-subtitle mx-auto">A track record of delivering production-ready applications across multiple industries.</p>
+    </div>
+
+    <div class="timeline">
+      @for (exp of experiences; track exp._id; let i = $index; let last = $last) {
+        <div class="timeline-item" [class.left]="i % 2 === 0" [class.right]="i % 2 !== 0" appScrollAnimate>
+          <div class="timeline-dot" [class.current]="exp.isCurrent"></div>
+          <div class="timeline-card">
+            <div class="timeline-header">
+              <div>
+                <h3 class="timeline-position">{{ exp.position }}</h3>
+                <p class="timeline-company"><i class="bi bi-building"></i> {{ exp.company }}</p>
+              </div>
+              <span class="timeline-date">
+                <i class="bi bi-calendar3"></i>
+                {{ formatDate(exp.startDate) }} — {{ exp.isCurrent ? 'Present' : formatDate(exp.endDate) }}
+              </span>
+            </div>
+            @if (exp.description) {
+              <p class="timeline-desc">{{ exp.description }}</p>
+            }
+            @if (exp.responsibilities?.length) {
+              <ul class="timeline-responsibilities">
+                @for (r of exp.responsibilities; track r) {
+                  <li>{{ r }}</li>
+                }
+              </ul>
+            }
+            @if (exp.technologies?.length) {
+              <div class="timeline-tech">
+                @for (tech of exp.technologies; track tech) {
+                  <span class="tech-badge">{{ tech }}</span>
+                }
+              </div>
+            }
+            @if (exp.isCurrent) {
+              <span class="current-badge"><i class="bi bi-circle-fill"></i> Currently Working</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,68 @@
+// ============================================
+// SCSS Variables — Design Tokens
+// ============================================
+
+// Primary Colors
+$primary: #6C3CE1;
+$primary-light: #8B5CF6;
+$primary-dark: #4C1D95;
+$secondary: #0EA5E9;
+$secondary-light: #38BDF8;
+
+// Neutral Colors
+$dark-bg: #0F172A;
+$dark-card: #1E293B;
+$dark-surface: #334155;
+$dark-border: #475569;
+
+$light-bg: #F8FAFC;
+$light-card: #FFFFFF;
+$light-surface: #E2E8F0;
+$light-border: #CBD5E1;
+
+// Text Colors
+$text-light: #F8FAFC;
+$text-light-secondary: #94A3B8;
+$text-dark: #0F172A;
+$text-dark-secondary: #475569;
+
+// Status Colors
+$success: #10B981;
+$danger: #EF4444;
+$warning: #F59E0B;
+$info: #0EA5E9;
+
+// Gradients
+$gradient-primary: linear-gradient(135deg, $primary, $secondary);
+$gradient-hero: linear-gradient(135deg, rgba($primary, 0.15), rgba($secondary, 0.08));
+$gradient-card-border: linear-gradient(135deg, rgba($primary, 0.5), rgba($secondary, 0.3));
+
+// Typography
+$font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+// Spacing
+$section-padding-y: 100px;
+$section-padding-y-mobile: 60px;
+
+// Border Radius
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+$radius-xl: 24px;
+
+// Shadows
+$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+$shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
+$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
+$shadow-glow: 0 0 30px rgba($primary, 0.3);
+
+// Transitions
+$transition-fast: 0.2s ease;
+$transition-normal: 0.3s ease;
+$transition-slow: 0.5s ease;
+
+// Z-index
+$z-navbar: 1000;
+$z-modal: 1050;
+$z-toast: 1100;

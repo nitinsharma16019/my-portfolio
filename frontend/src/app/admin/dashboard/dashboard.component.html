@@ -1,0 +1,90 @@
+<div class="dashboard">
+  <h2 class="page-title">Dashboard</h2>
+  <p class="page-subtitle">Overview of your portfolio data.</p>
+
+  @if (loading) {
+    <div class="row g-4 mb-4">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="col-md-6 col-lg-4"><div class="skeleton" style="height:120px; border-radius:12px;"></div></div>
+      }
+    </div>
+  } @else if (stats) {
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+      @for (card of statCards; track card.key) {
+        <div class="col-md-6 col-lg-4">
+          <div class="stat-card">
+            <div class="stat-icon-wrap" [style.background]="'rgba(' + card.color + ', 0.1)'">
+              <i [class]="card.icon" [style.color]="card.color"></i>
+            </div>
+            <div>
+              <div class="stat-value">{{ getStatValue(card.key) }}</div>
+              <div class="stat-label">{{ card.label }}</div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Inquiry Status & Recent Inquiries -->
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="admin-card">
+          <h5 class="card-title">Inquiry Status</h5>
+          <div class="status-list">
+            <div class="status-item">
+              <span class="admin-badge new">New</span>
+              <strong>{{ stats.inquiries?.new || 0 }}</strong>
+            </div>
+            <div class="status-item">
+              <span class="admin-badge contacted">Contacted</span>
+              <strong>{{ stats.inquiries?.contacted || 0 }}</strong>
+            </div>
+            <div class="status-item">
+              <span class="admin-badge in_progress">In Progress</span>
+              <strong>{{ stats.inquiries?.in_progress || 0 }}</strong>
+            </div>
+            <div class="status-item">
+              <span class="admin-badge completed">Completed</span>
+              <strong>{{ stats.inquiries?.completed || 0 }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="admin-card">
+          <div class="card-header-row">
+            <h5 class="card-title">Recent Inquiries</h5>
+            <a routerLink="/admin/inquiries" class="view-all">View All <i class="bi bi-arrow-right"></i></a>
+          </div>
+          @if (stats.recentInquiries?.length) {
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (inq of stats.recentInquiries; track inq._id) {
+                    <tr>
+                      <td><strong>{{ inq.name }}</strong></td>
+                      <td>{{ inq.email }}</td>
+                      <td><span class="admin-badge" [ngClass]="inq.status">{{ inq.status }}</span></td>
+                      <td>{{ formatDate(inq.createdAt) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="text-muted text-center py-3">No inquiries yet.</p>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

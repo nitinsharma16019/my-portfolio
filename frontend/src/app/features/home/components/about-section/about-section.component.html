@@ -1,0 +1,43 @@
+<section class="section" id="about">
+  <div class="container">
+    @if (about) {
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5" appScrollAnimate>
+          <div class="about-image-wrapper">
+            @if (about.profileImage?.url) {
+              <img [src]="about.profileImage.url" alt="Nitin Sharma" class="about-image" />
+            } @else {
+              <div class="about-placeholder">
+                <i class="bi bi-person-fill"></i>
+              </div>
+            }
+            <div class="about-decoration"></div>
+          </div>
+        </div>
+        <div class="col-lg-7" appScrollAnimate>
+          <div class="about-content">
+            <h2 class="section-title">{{ about.title || 'About' }} <span class="gradient-text">Me</span></h2>
+            <div class="about-text">
+              @for (paragraph of about.description?.split('\n\n'); track paragraph) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+            @if (about.highlights?.length) {
+              <div class="about-highlights">
+                @for (h of about.highlights; track h.title) {
+                  <div class="highlight-item">
+                    <div class="highlight-icon"><i [class]="h.icon"></i></div>
+                    <div>
+                      <h5>{{ h.title }}</h5>
+                      <p>{{ h.description }}</p>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

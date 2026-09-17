@@ -1,0 +1,43 @@
+@import 'variables';
+@import 'mixins';
+
+.footer {
+  padding: 3rem 0 1.5rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.footer-brand {
+  display: flex; align-items: center; gap: 0.75rem;
+  strong { display: block; font-size: 1rem; color: var(--text-primary); }
+  span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+  .brand-icon {
+    width: 36px; height: 36px; @include flex-center;
+    background: $gradient-primary; color: #fff; font-weight: 800;
+    border-radius: 8px; font-size: 1rem;
+  }
+}
+
+.footer-links {
+  display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+  a { color: var(--text-secondary); font-size: 0.9rem; text-decoration: none;
+    &:hover { color: $primary-light; }
+  }
+  @include responsive(md) { justify-content: flex-start; margin-top: 1rem; }
+}
+
+.footer-socials {
+  display: flex; gap: 0.75rem; justify-content: flex-end;
+  @include responsive(md) { justify-content: flex-start; margin-top: 1rem; }
+  a {
+    width: 36px; height: 36px; @include flex-center;
+    border: 1px solid var(--border-color); border-radius: 8px;
+    color: var(--text-secondary); font-size: 1rem; transition: all $transition-fast;
+    &:hover { background: $gradient-primary; color: #fff; border-color: transparent; }
+  }
+}
+
+.footer-bottom {
+  margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color); text-align: center;
+  p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+}

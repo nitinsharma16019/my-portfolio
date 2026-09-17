@@ -1,0 +1,50 @@
+@import 'variables';
+@import 'mixins';
+
+.trust-stats {
+  padding: 4rem 0;
+  position: relative;
+  margin-top: -60px;
+  z-index: 2;
+}
+
+.stat-card {
+  @include card-glass;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  @include card-hover;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: $gradient-primary;
+    transform: scaleX(0);
+    transition: transform $transition-normal;
+  }
+  &:hover::before { transform: scaleX(1); }
+}
+
+.stat-icon {
+  font-size: 1.75rem;
+  color: $primary-light;
+  margin-bottom: 0.75rem;
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  @include gradient-text;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}

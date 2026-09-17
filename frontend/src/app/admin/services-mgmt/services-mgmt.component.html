@@ -1,0 +1,104 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Services</h2>
+      <p class="page-subtitle">Manage the services you offer to clients.</p>
+    </div>
+    @if (!editing) {
+    <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Service</button>
+    }
+  </div>
+
+  @if (editing) {
+  <div class="admin-card">
+    <h5>{{ editingId ? 'Edit' : 'Create' }} Service</h5>
+    <form [formGroup]="form" novalidate>
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label class="form-label">Title *</label>
+          <input class="form-control" formControlName="title" placeholder="Service title"
+            [class.is-invalid]="form.get('title')?.touched && form.get('title')?.invalid" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Icon Class</label>
+          <input class="form-control" formControlName="icon" placeholder="bi bi-gear-fill" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Description *</label>
+          <textarea class="form-control" formControlName="description" rows="3"
+            placeholder="Describe the service..."></textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Technologies</label>
+          <div class="tech-input-row">
+            <input class="form-control" #techInput placeholder="Type and press Enter"
+              (keydown.enter)="$event.preventDefault(); addTech(techInput.value); techInput.value=''" />
+            <button type="button" class="btn btn-sm btn-outline-primary"
+              (click)="addTech(techInput.value); techInput.value=''">Add</button>
+          </div>
+          <div class="tech-tags">
+            @for (tech of techArray.controls; track $index; let i = $index) {
+            <span class="tech-tag">{{ tech.value }} <button type="button"
+                (click)="removeTech(i)">&times;</button></span>
+            }
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" formControlName="isActive" id="serviceActive" />
+            <label class="form-check-label" for="serviceActive">Active</label>
+          </div>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="button" class="btn-primary-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save</button>
+          <button type="button" class="btn-outline-custom" (click)="cancel()">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  }
+
+  @if (loading) {
+  <app-loader [fullscreen]="true" message="Loading services..." />
+  } @else if (!editing) {
+  @if (services.length === 0) {
+  <div class="empty-state">
+    <i class="bi bi-gear-fill"></i>
+    <h4>No Services Yet</h4>
+    <p>Add the services you offer to your potential clients.</p>
+    <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add First Service</button>
+  </div>
+  } @else {
+  <div class="row g-4">
+    @for (service of services; track service._id) {
+    <div class="col-md-6 col-lg-4">
+      <div class="item-card" [class.inactive]="!service.isActive">
+        <div class="item-header">
+          <div class="item-icon"><i [class]="service.icon"></i></div>
+          <span class="admin-badge" [ngClass]="service.isActive ? 'active' : 'inactive'">{{ service.isActive ? 'Active'
+            : 'Inactive' }}</span>
+        </div>
+        <h5>{{ service.title }}</h5>
+        <p>{{ service.description | slice:0:100 }}{{ (service.description?.length || 0) > 100 ? '...' : '' }}</p>
+        <div class="tech-tags mb-3">
+          @for (tech of service.technologies; track tech) { <span class="tech-badge">{{ tech }}</span> }
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-sm btn-outline-primary" (click)="openEdit(service)"><i
+              class="bi bi-pencil-fill"></i></button>
+          <button class="btn btn-sm btn-outline-warning" (click)="toggleActive(service)"><i class="bi"
+              [class.bi-eye-fill]="service.isActive" [class.bi-eye-slash-fill]="!service.isActive"></i></button>
+          <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(service._id!)"><i
+              class="bi bi-trash-fill"></i></button>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+  }
+</div>
+
+<app-confirm-dialog [show]="showDeleteConfirm" title="Delete Service"
+  message="Are you sure you want to delete this service?" (confirmed)="deleteService()"
+  (cancelled)="showDeleteConfirm = false" />

@@ -1,0 +1,46 @@
+@import 'variables';
+@import 'mixins';
+
+.reason-card {
+  @include card-glass;
+  @include card-hover;
+  padding: 2rem;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.reason-number {
+  position: absolute;
+  top: 1rem; right: 1.25rem;
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba($primary, 0.08);
+  line-height: 1;
+  font-family: $font-mono;
+}
+
+.reason-icon {
+  width: 50px; height: 50px;
+  @include flex-center;
+  background: rgba($primary, 0.1);
+  border: 1px solid rgba($primary, 0.2);
+  border-radius: $radius-sm;
+  font-size: 1.25rem;
+  color: $primary-light;
+  margin-bottom: 1.25rem;
+}
+
+.reason-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.reason-desc {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin: 0;
+}

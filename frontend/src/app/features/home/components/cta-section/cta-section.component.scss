@@ -1,0 +1,37 @@
+@import 'variables';
+@import 'mixins';
+
+.cta-section { padding: 5rem 0; }
+
+.cta-wrapper {
+  background: linear-gradient(135deg, rgba($primary, 0.12), rgba($secondary, 0.08));
+  border: 1px solid rgba($primary, 0.2);
+  border-radius: $radius-xl;
+  padding: 4rem 2rem;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba($primary, 0.15), transparent);
+    border-radius: 50%;
+    top: -100px; right: -100px;
+  }
+}
+
+.cta-title {
+  font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;
+  @include responsive(md) { font-size: 1.75rem; }
+}
+
+.cta-desc {
+  font-size: 1.1rem; color: var(--text-secondary); max-width: 600px;
+  margin: 0 auto 2rem; line-height: 1.8;
+}
+
+.btn-cta {
+  @include btn-primary;
+  padding: 1rem 2.5rem; font-size: 1.05rem;
+}

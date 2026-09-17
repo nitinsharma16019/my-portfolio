@@ -1,0 +1,51 @@
+@import 'variables';
+@import 'mixins';
+
+.skill-card {
+  @include card-glass;
+  @include card-hover;
+  padding: 2rem;
+  height: 100%;
+}
+
+.skill-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  h4 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+  }
+}
+
+.skill-icon {
+  width: 48px; height: 48px;
+  @include flex-center;
+  background: rgba($primary, 0.1);
+  border: 1px solid rgba($primary, 0.2);
+  border-radius: $radius-sm;
+  font-size: 1.25rem;
+  color: $primary-light;
+}
+
+.skill-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skill-badge {
+  @include tech-badge;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.85rem;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: rgba($primary, 0.2);
+    border-color: rgba($primary, 0.4);
+    transform: translateY(-1px);
+  }
+}

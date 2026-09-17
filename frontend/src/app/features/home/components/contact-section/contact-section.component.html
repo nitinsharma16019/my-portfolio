@@ -1,0 +1,131 @@
+<section class="section-alt" id="contact">
+  <div class="container">
+    <div class="text-center mb-5" appScrollAnimate>
+      <h2 class="section-title">Let's <span class="gradient-text">Connect</span></h2>
+      <p class="section-subtitle mx-auto">Ready to start your project? Send me a message and I'll get back to you as soon as possible.</p>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-lg-5" appScrollAnimate>
+        <div class="contact-info-card">
+          <h4>Get In Touch</h4>
+          <p class="contact-intro">I'm currently available for freelance work. Let's discuss how I can help bring your project to life.</p>
+
+          @if (contactInfo?.email) {
+            <div class="contact-item">
+              <div class="contact-icon"><i class="bi bi-envelope-fill"></i></div>
+              <div>
+                <span class="contact-label">Email</span>
+                <a [href]="'mailto:' + contactInfo!.email">{{ contactInfo!.email }}</a>
+              </div>
+            </div>
+          }
+          @if (contactInfo?.phone) {
+            <div class="contact-item">
+              <div class="contact-icon"><i class="bi bi-telephone-fill"></i></div>
+              <div>
+                <span class="contact-label">Phone</span>
+                <a [href]="'tel:' + contactInfo!.phone">{{ contactInfo!.phone }}</a>
+              </div>
+            </div>
+          }
+          @if (contactInfo?.availabilityStatus) {
+            <div class="contact-item">
+              <div class="contact-icon status"><i class="bi bi-circle-fill"></i></div>
+              <div>
+                <span class="contact-label">Status</span>
+                <span class="status-text">{{ contactInfo!.availabilityStatus }}</span>
+              </div>
+            </div>
+          }
+
+          @if (profile?.socialLinks?.length) {
+            <div class="social-links">
+              @for (link of profile!.socialLinks; track link.platform) {
+                @if (link.url) {
+                  <a [href]="link.url" target="_blank" rel="noopener" class="social-link" [attr.aria-label]="link.platform">
+                    <i [class]="link.icon"></i>
+                  </a>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="col-lg-7" appScrollAnimate>
+        @if (submitted) {
+          <div class="success-card">
+            <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <h4>Message Sent!</h4>
+            <p>Thank you for reaching out. I'll review your project details and get back to you within 24 hours.</p>
+            <button class="btn-outline-custom" (click)="submitted = false">Send Another Message</button>
+          </div>
+        } @else {
+          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="contact-name">Your Name *</label>
+                <input id="contact-name" type="text" class="form-control" formControlName="name" placeholder="John Doe"
+                  [class.is-invalid]="f['name'].touched && f['name'].invalid" />
+                @if (f['name'].touched && f['name'].errors?.['required']) {
+                  <div class="invalid-feedback">Name is required</div>
+                }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="contact-email">Email Address *</label>
+                <input id="contact-email" type="email" class="form-control" formControlName="email" placeholder="john@company.com"
+                  [class.is-invalid]="f['email'].touched && f['email'].invalid" />
+                @if (f['email'].touched && f['email'].errors?.['required']) {
+                  <div class="invalid-feedback">Email is required</div>
+                }
+                @if (f['email'].touched && f['email'].errors?.['email']) {
+                  <div class="invalid-feedback">Please enter a valid email</div>
+                }
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="contact-type">Project Type</label>
+                <select id="contact-type" class="form-select" formControlName="projectType">
+                  <option value="">Select project type</option>
+                  @for (type of projectTypes; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="contact-budget">Budget Range</label>
+                <select id="contact-budget" class="form-select" formControlName="budgetRange">
+                  <option value="">Select budget range</option>
+                  @for (range of budgetRanges; track range) {
+                    <option [value]="range">{{ range }}</option>
+                  }
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label" for="contact-message">Project Details *</label>
+                <textarea id="contact-message" class="form-control" formControlName="message" rows="5"
+                  placeholder="Tell me about your project, goals, and timeline..."
+                  [class.is-invalid]="f['message'].touched && f['message'].invalid"></textarea>
+                @if (f['message'].touched && f['message'].errors?.['required']) {
+                  <div class="invalid-feedback">Message is required</div>
+                }
+                @if (f['message'].touched && f['message'].errors?.['minlength']) {
+                  <div class="invalid-feedback">Message must be at least 10 characters</div>
+                }
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn-primary-custom w-100" [disabled]="submitting">
+                  @if (submitting) {
+                    <span class="spinner-border spinner-border-sm me-2"></span> Sending...
+                  } @else {
+                    <i class="bi bi-send-fill"></i> Send Message
+                  }
+                </button>
+              </div>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+</section>

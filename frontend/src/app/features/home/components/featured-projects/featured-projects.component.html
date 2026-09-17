@@ -1,0 +1,52 @@
+<section class="section" id="projects">
+  <div class="container">
+    <div class="text-center mb-5" appScrollAnimate>
+      <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+      <p class="section-subtitle mx-auto">Real-world applications I've built for businesses, showcasing my ability to deliver production-ready solutions.</p>
+    </div>
+
+    @if (loading) {
+      <div class="row g-4">
+        @for (i of [1,2,3]; track i) {
+          <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card" style="height: 350px;"></div></div>
+        }
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (project of projects; track project._id; let i = $index) {
+          <div class="col-md-6" [class.col-lg-6]="project.isFeatured" [class.col-lg-4]="!project.isFeatured" appScrollAnimate>
+            <div class="project-card" [class.featured]="project.isFeatured">
+              <div class="project-thumbnail">
+                @if (project.thumbnail?.url) {
+                  <img [src]="project.thumbnail.url" [alt]="project.title" loading="lazy" />
+                } @else {
+                  <div class="project-placeholder">
+                    <i class="bi bi-code-square"></i>
+                  </div>
+                }
+                @if (project.isFeatured) {
+                  <span class="featured-badge"><i class="bi bi-star-fill"></i> Featured</span>
+                }
+              </div>
+              <div class="project-body">
+                @if (project.category) {
+                  <span class="project-category">{{ project.category.name }}</span>
+                }
+                <h3 class="project-title">{{ project.title }}</h3>
+                <p class="project-desc">{{ project.shortDescription }}</p>
+                <div class="project-tech">
+                  @for (tech of project.technologies?.slice(0, 5); track tech) {
+                    <span class="tech-badge">{{ tech }}</span>
+                  }
+                </div>
+                <a [routerLink]="['/projects', project.slug]" class="project-link">
+                  View Case Study <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

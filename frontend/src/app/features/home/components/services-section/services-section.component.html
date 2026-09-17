@@ -1,0 +1,33 @@
+<section class="section-alt" id="services">
+  <div class="container">
+    <div class="text-center mb-5" appScrollAnimate>
+      <h2 class="section-title">Services I <span class="gradient-text">Offer</span></h2>
+      <p class="section-subtitle mx-auto">Specialized services tailored to help businesses build powerful, scalable digital solutions.</p>
+    </div>
+
+    @if (loading) {
+      <div class="row g-4">
+        @for (i of [1,2,3]; track i) {
+          <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card"></div></div>
+        }
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (service of services; track service._id; let i = $index) {
+          <div class="col-md-6 col-lg-4" appScrollAnimate>
+            <div class="service-card" [class]="'animate-delay-' + ((i % 3) + 1)">
+              <div class="service-icon"><i [class]="service.icon"></i></div>
+              <h3 class="service-title">{{ service.title }}</h3>
+              <p class="service-desc">{{ service.description }}</p>
+              <div class="service-tech">
+                @for (tech of service.technologies; track tech) {
+                  <span class="tech-badge">{{ tech }}</span>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

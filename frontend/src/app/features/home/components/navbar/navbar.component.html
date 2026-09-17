@@ -1,0 +1,87 @@
+<nav class="navbar" [class.scrolled]="isScrolled" id="navbar">
+  <div class="container">
+    <a class="navbar-brand" href="#home" (click)="scrollTo('#home', $event)">
+      <span class="brand-icon">N</span>
+      <span class="brand-text">{{ profile?.name || 'Nitin Sharma' }}</span>
+    </a>
+
+    <div class="nav-links" [class.active]="mobileMenuOpen">
+      @for (link of navLinks; track link.href) {
+        <a class="nav-link" [href]="link.href" (click)="scrollTo(link.href, $event)">{{ link.label }}</a>
+      }
+      <div class="nav-actions-mobile">
+        <!-- Mobile Theme Picker -->
+        <div class="theme-grid-mobile">
+          <span class="theme-grid-label">Theme</span>
+          <div class="theme-grid">
+            @for (theme of themes; track theme.id) {
+              <button
+                class="theme-grid-item"
+                [class.active]="currentTheme === theme.id"
+                (click)="selectTheme(theme.id)"
+                [attr.aria-label]="'Switch to ' + theme.label + ' theme'"
+                [title]="theme.label"
+              >
+                <span class="theme-swatch" [style.background]="theme.accent"></span>
+                <span class="theme-item-label">{{ theme.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+        <a class="btn-hire" href="#contact" (click)="scrollTo('#contact', $event)">Hire Me</a>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <!-- Theme Picker Dropdown -->
+      <div class="theme-picker-wrapper">
+        <button
+          class="theme-toggle"
+          (click)="toggleThemePicker()"
+          [attr.aria-label]="'Current theme: ' + currentThemeOption.label + '. Click to change.'"
+          [attr.aria-expanded]="themePickerOpen"
+        >
+          <i class="bi" [ngClass]="currentThemeOption.icon"></i>
+        </button>
+
+        @if (themePickerOpen) {
+          <div class="theme-dropdown">
+            <div class="theme-dropdown-header">
+              <i class="bi bi-palette2"></i> Choose Theme
+            </div>
+            <div class="theme-dropdown-grid">
+              @for (theme of themes; track theme.id) {
+                <button
+                  class="theme-option"
+                  [class.active]="currentTheme === theme.id"
+                  (click)="selectTheme(theme.id)"
+                  [attr.aria-label]="'Switch to ' + theme.label + ' theme'"
+                >
+                  <span class="theme-swatch" [style.background]="theme.accent"></span>
+                  <span class="theme-name">{{ theme.label }}</span>
+                  @if (currentTheme === theme.id) {
+                    <i class="bi bi-check-circle-fill active-check"></i>
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <a class="btn-hire" href="#contact" (click)="scrollTo('#contact', $event)">
+        <i class="bi bi-rocket-takeoff-fill"></i> Hire Me
+      </a>
+    </div>
+
+    <button class="mobile-toggle" (click)="toggleMobile()" [attr.aria-label]="mobileMenuOpen ? 'Close menu' : 'Open menu'">
+      <span class="hamburger" [class.open]="mobileMenuOpen">
+        <span></span><span></span><span></span>
+      </span>
+    </button>
+  </div>
+</nav>
+
+@if (mobileMenuOpen) {
+  <div class="mobile-overlay" (click)="closeMobile()"></div>
+}

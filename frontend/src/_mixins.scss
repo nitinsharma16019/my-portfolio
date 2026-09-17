@@ -1,0 +1,139 @@
+// ============================================
+// SCSS Mixins
+// ============================================
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin card-glass {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: $radius-md;
+  backdrop-filter: blur(10px);
+}
+
+@mixin card-hover {
+  transition: transform $transition-normal, box-shadow $transition-normal, border-color $transition-normal;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+    border-color: rgba($primary, 0.4);
+  }
+}
+
+@mixin gradient-text {
+  background: $gradient-primary;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@mixin gradient-border {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: $gradient-card-border;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+@mixin section-padding {
+  padding: $section-padding-y 0;
+  @media (max-width: 768px) {
+    padding: $section-padding-y-mobile 0;
+  }
+}
+
+@mixin section-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+  @media (max-width: 768px) {
+    font-size: 1.75rem;
+  }
+}
+
+@mixin section-subtitle {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+@mixin btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: $gradient-primary;
+  color: #fff;
+  border: none;
+  border-radius: $radius-sm;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all $transition-normal;
+  text-decoration: none;
+  &:hover {
+    box-shadow: $shadow-glow;
+    transform: translateY(-2px);
+    color: #fff;
+  }
+}
+
+@mixin btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 2rem;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: $radius-sm;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all $transition-normal;
+  text-decoration: none;
+  &:hover {
+    border-color: $primary;
+    color: $primary-light;
+    transform: translateY(-2px);
+  }
+}
+
+@mixin tech-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: rgba($primary, 0.1);
+  color: $primary-light;
+  border: 1px solid rgba($primary, 0.2);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: $font-mono;
+}
+
+@mixin responsive($breakpoint) {
+  @if $breakpoint == sm { @media (max-width: 576px) { @content; } }
+  @if $breakpoint == md { @media (max-width: 768px) { @content; } }
+  @if $breakpoint == lg { @media (max-width: 992px) { @content; } }
+  @if $breakpoint == xl { @media (max-width: 1200px) { @content; } }
+}
