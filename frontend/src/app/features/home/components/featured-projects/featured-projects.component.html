@@ -17,8 +17,29 @@
           <div class="col-md-6" [class.col-lg-6]="project.isFeatured" [class.col-lg-4]="!project.isFeatured" appScrollAnimate>
             <div class="project-card" [class.featured]="project.isFeatured">
               <div class="project-thumbnail">
-                @if (project.thumbnail?.url) {
-                  <img [src]="project.thumbnail.url" [alt]="project.title" loading="lazy" />
+                @if (getProjectImages(project).length > 1) {
+                  <!-- Autoplay Carousel -->
+                  <div class="project-carousel">
+                    @for (img of getProjectImages(project); track img; let imgIdx = $index) {
+                      <img
+                        [src]="img"
+                        [alt]="project.title + ' - Image ' + (imgIdx + 1)"
+                        loading="lazy"
+                        class="carousel-img"
+                        [class.active]="(carouselIndexes[project._id!] || 0) === imgIdx" />
+                    }
+                    <div class="carousel-dots">
+                      @for (img of getProjectImages(project); track img; let dotIdx = $index) {
+                        <span
+                          class="carousel-dot"
+                          [class.active]="(carouselIndexes[project._id!] || 0) === dotIdx"
+                          (click)="setCarouselIndex(project._id!, dotIdx); $event.stopPropagation()">
+                        </span>
+                      }
+                    </div>
+                  </div>
+                } @else if (getProjectImages(project).length === 1) {
+                  <img [src]="getProjectImages(project)[0]" [alt]="project.title" loading="lazy" />
                 } @else {
                   <div class="project-placeholder">
                     <i class="bi bi-code-square"></i>

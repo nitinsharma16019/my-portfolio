@@ -47,8 +47,21 @@
             </div>
           </div>
           <div class="col-lg-5 mt-4 mt-lg-0">
-            @if (project.thumbnail?.url) {
-              <img [src]="project.thumbnail.url" [alt]="project.title" class="detail-image" />
+            @if (allImages.length > 1) {
+              <div class="hero-carousel">
+                @for (img of allImages; track img.url; let i = $index) {
+                  <img [src]="img.url" [alt]="img.caption" class="detail-image" [class.active]="activeImageIndex === i" />
+                }
+                <button class="carousel-arrow prev" (click)="prevImage()"><i class="bi bi-chevron-left"></i></button>
+                <button class="carousel-arrow next" (click)="nextImage()"><i class="bi bi-chevron-right"></i></button>
+                <div class="carousel-dots">
+                  @for (img of allImages; track img.url; let i = $index) {
+                    <span class="dot" [class.active]="activeImageIndex === i" (click)="goToImage(i)"></span>
+                  }
+                </div>
+              </div>
+            } @else if (allImages.length === 1) {
+              <img [src]="allImages[0].url" [alt]="project.title" class="detail-image" />
             } @else {
               <div class="detail-image-placeholder"><i class="bi bi-code-square"></i></div>
             }
@@ -116,15 +129,38 @@
     </section>
 
     <!-- Gallery -->
-    @if (project.gallery?.length) {
+    @if (allImages.length > 1) {
       <section class="detail-gallery">
         <div class="container">
-          <h3 class="mb-4">Project Gallery</h3>
-          <div class="row g-3">
-            @for (img of project.gallery; track img.url) {
-              <div class="col-md-6 col-lg-4">
-                <img [src]="img.url" [alt]="img.caption || project.title" class="gallery-img" loading="lazy" />
-              </div>
+          <h3 class="mb-4"><i class="bi bi-images"></i> Project Gallery</h3>
+          <div class="gallery-carousel">
+            <div class="gallery-track">
+              @for (img of allImages; track img.url; let i = $index) {
+                <img
+                  [src]="img.url"
+                  [alt]="img.caption || project.title"
+                  class="gallery-slide"
+                  [class.active]="activeImageIndex === i"
+                  loading="lazy"
+                  (click)="goToImage(i)" />
+              }
+            </div>
+            <button class="gallery-arrow prev" (click)="prevImage()"><i class="bi bi-chevron-left"></i></button>
+            <button class="gallery-arrow next" (click)="nextImage()"><i class="bi bi-chevron-right"></i></button>
+            <div class="gallery-dots">
+              @for (img of allImages; track img.url; let i = $index) {
+                <span class="dot" [class.active]="activeImageIndex === i" (click)="goToImage(i)"></span>
+              }
+            </div>
+          </div>
+          <div class="gallery-thumbs">
+            @for (img of allImages; track img.url; let i = $index) {
+              <img
+                [src]="img.url"
+                [alt]="img.caption || 'Thumbnail'"
+                class="gallery-thumb"
+                [class.active]="activeImageIndex === i"
+                (click)="goToImage(i)" />
             }
           </div>
         </div>

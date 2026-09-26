@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { PortfolioService } from '../home/services/portfolio.service';
@@ -13,10 +13,15 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
   templateUrl: './project-detail.component.html',
   styleUrl: './project-detail.component.scss',
 })
-export class ProjectDetailComponent implements OnInit {
+export class ProjectDetailComponent implements OnInit, OnDestroy {
   project: Project | null = null;
   loading = true;
   error = false;
+
+  // Gallery carousel
+  allImages: { url: string; caption: string }[] = [];
+  activeImageIndex = 0;
+  private carouselTimer: any;
 
   constructor(
     private route: ActivatedRoute,
@@ -33,6 +38,8 @@ export class ProjectDetailComponent implements OnInit {
           this.loading = false;
           if (p) {
             this.seo.setProjectPage(p.title, p.shortDescription || p.fullDescription || '');
+            this.buildImageList(p);
+            if (this.allImages.length > 1) this.startAutoplay();
           }
         },
         error: () => {
@@ -41,5 +48,42 @@ export class ProjectDetailComponent implements OnInit {
         },
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.carouselTimer) clearInterval(this.carouselTimer);
+  }
+
+  private buildImageList(p: Project): void {
+    this.allImages = [];
+    const proj = p as any;
+    if (proj.thumbnail?.url) {
+      this.allImages.push({ url: proj.thumbnail.url, caption: p.title || '' });
+    }
+    if (proj.gallery?.length) {
+      proj.gallery.forEach((g: any) => {
+        if (g.url) this.allImages.push({ url: g.url, caption: g.caption || p.title || '' });
+      });
+    }
+  }
+
+  goToImage(index: number): void {
+    this.activeImageIndex = index;
+  }
+
+  prevImage(): void {
+    this.activeImageIndex = this.activeImageIndex > 0
+      ? this.activeImageIndex - 1
+      : this.allImages.length - 1;
+  }
+
+  nextImage(): void {
+    this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
+  }
+
+  private startAutoplay(): void {
+    this.carouselTimer = setInterval(() => {
+      this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
+    }, 4000);
   }
 }
