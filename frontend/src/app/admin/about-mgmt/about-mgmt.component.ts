@@ -31,9 +31,9 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
                     }
                   </div>
                   <div class="d-flex flex-column gap-2">
-                    <label class="upload-btn">
+                    <label class="upload-btn" for="photoUpload" >
                       <i class="bi bi-cloud-upload"></i> {{ imagePreview ? 'Change Photo' : 'Upload Photo' }}
-                      <input type="file" accept="image/*" hidden (change)="onImageSelect($event)" />
+                      <input id="photoUpload" type="file" accept="image/*" hidden (change)="onImageSelect($event)" />
                     </label>
                     @if (imagePreview) {
                       <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeImage()">
