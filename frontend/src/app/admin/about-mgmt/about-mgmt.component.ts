@@ -21,30 +21,69 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 
               <!-- Profile Image Upload -->
               <div class="col-12">
-                <label class="form-label fw-bold">Profile Image</label>
-                <div class="d-flex align-items-start gap-4">
-                  <div class="profile-preview">
-                    @if (imagePreview) {
-                      <img [src]="imagePreview" alt="Profile" />
-                    } @else {
-                      <div class="profile-placeholder"><i class="bi bi-person-fill"></i></div>
-                    }
-                  </div>
-                  <div class="d-flex flex-column gap-2">
-                    <label class="upload-btn" for="photoUpload" >
-                      <i class="bi bi-cloud-upload"></i> {{ imagePreview ? 'Change Photo' : 'Upload Photo' }}
-                      <input id="photoUpload" type="file" accept="image/*" hidden (change)="onImageSelect($event)" />
-                    </label>
-                    @if (imagePreview) {
-                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeImage()">
-                        <i class="bi bi-trash"></i> Remove
-                      </button>
-                    }
-                    @if (uploading) { <span class="text-muted small"><i class="bi bi-arrow-repeat spin"></i> Uploading...</span> }
-                    <small class="text-muted">Recommended: 500×500px, JPG/PNG</small>
-                  </div>
-                </div>
-              </div>
+  <label class="form-label fw-bold">Profile Image</label>
+
+  <div class="d-flex align-items-start gap-4">
+
+    <!-- Preview -->
+    <div class="profile-preview">
+      @if (imagePreview) {
+        <img [src]="imagePreview" alt="Profile" />
+      } @else {
+        <div class="profile-placeholder">
+          <i class="bi bi-person-fill"></i>
+        </div>
+      }
+    </div>
+
+    <!-- Upload Controls -->
+    <div class="d-flex flex-column gap-2">
+
+      <!-- Upload Button -->
+      <button
+        type="button"
+        class="upload-btn"
+        (click)="photoInput.click()"
+        [disabled]="uploading"
+      >
+        <i class="bi bi-cloud-upload"></i>
+        {{ imagePreview ? 'Change Photo' : 'Upload Photo' }}
+      </button>
+
+      <!-- Actual file input -->
+      <input
+        #photoInput
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onImageSelect($event)"
+      />
+
+      @if (imagePreview) {
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger"
+          (click)="removeImage()"
+        >
+          <i class="bi bi-trash"></i>
+          Remove
+        </button>
+      }
+
+      @if (uploading) {
+        <span class="text-muted small">
+          <i class="bi bi-arrow-repeat spin"></i>
+          Uploading...
+        </span>
+      }
+
+      <small class="text-muted">
+        Recommended: 500×500px, JPG/PNG
+      </small>
+
+    </div>
+  </div>
+</div>
 
               <div class="col-12"><label class="form-label">Title</label><input class="form-control" formControlName="title" /></div>
               <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" formControlName="description" rows="8" placeholder="Your bio / about me text..."></textarea></div>
@@ -113,17 +152,37 @@ export class AboutMgmtComponent implements OnInit {
   }
 
   onImageSelect(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    console.log('Selected file:', file);
+
     this.uploading = true;
+
     this.admin.uploadMedia(file, 'portfolio/about').subscribe({
       next: (res) => {
         this.imagePreview = res.data.url;
-        this.imageData = { url: res.data.url, publicId: res.data.publicId || '' };
+
+        this.imageData = {
+          url: res.data.url,
+          publicId: res.data.publicId || ''
+        };
+
         this.uploading = false;
+
         this.toast.success('Image uploaded');
       },
-      error: () => { this.uploading = false; this.toast.error('Upload failed'); }
+
+      error: (error) => {
+        console.error('Upload failed:', error);
+
+        this.uploading = false;
+        this.toast.error('Upload failed');
+      }
     });
   }
 
