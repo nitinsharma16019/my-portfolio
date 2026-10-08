@@ -9,31 +9,8 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
   selector: 'app-contact-mgmt',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, LoaderComponent],
-  template: `
-    <div class="admin-page">
-      <h2 class="page-title">Contact Info</h2>
-      <p class="page-subtitle">Update your public contact details.</p>
-      @if (loading) { <app-loader [fullscreen]="true" /> }
-      @else {
-        <div class="admin-card mt-4">
-          <form [formGroup]="form" novalidate>
-            <div class="row g-3">
-              <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" formControlName="email" type="email" /></div>
-              <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" formControlName="phone" /></div>
-              <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" formControlName="location" /></div>
-              <div class="col-md-6"><label class="form-label">Availability Status</label><input class="form-control" formControlName="availabilityStatus" placeholder="Available for Freelance Projects" /></div>
-              <div class="col-12"><button type="button" class="btn-primary-custom" [disabled]="saving" (click)="save()"><i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save Changes' }}</button></div>
-            </div>
-          </form>
-        </div>
-      }
-    </div>
-  `,
-  styles: [`
-    .admin-page { padding-top: 0.5rem; }
-    .page-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.25rem; }
-    .page-subtitle { color: var(--text-secondary); }
-  `],
+  templateUrl: './contact-mgmt.component.html',
+  styleUrl: './contact-mgmt.component.scss',
 })
 export class ContactMgmtComponent implements OnInit {
   form!: FormGroup;

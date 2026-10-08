@@ -1,0 +1,7 @@
+@import 'variables'; @import 'mixins';
+.admin-page { padding-top: 0.5rem; }
+.page-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+.page-title { font-size:1.75rem; font-weight:800; margin-bottom:0.25rem; }
+.page-subtitle { color:var(--text-secondary); margin:0; }
+.text-primary-light { color: #8B5CF6; }
+.form-check-input:checked { background-color: #6C3CE1; border-color: #6C3CE1; }

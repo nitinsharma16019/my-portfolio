@@ -1,0 +1,25 @@
+<section class="section-alt" id="skills">
+  <div class="container">
+    <div class="text-center mb-5" appScrollAnimate>
+      <h2 class="section-title">Technical <span class="gradient-text">Skills</span></h2>
+      <p class="section-subtitle mx-auto">A comprehensive toolkit built through years of real-world project experience.</p>
+    </div>
+    <div class="row g-4">
+      @for (cat of skills; track cat._id; let i = $index) {
+        <div class="col-md-6 col-lg-4" appScrollAnimate>
+          <div class="skill-card">
+            <div class="skill-header">
+              <div class="skill-icon"><i [class]="cat.icon"></i></div>
+              <h4>{{ cat.name }}</h4>
+            </div>
+            <div class="skill-items">
+              @for (skill of cat.skills; track skill.name) {
+                <span class="skill-badge">{{ skill.name }}</span>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

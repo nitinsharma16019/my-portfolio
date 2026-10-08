@@ -1,0 +1,14 @@
+@if (show) {
+  <div class="confirm-overlay" (click)="onCancel()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <h5>{{ title }}</h5>
+      <p>{{ message }}</p>
+      <div class="confirm-actions">
+        <button class="btn btn-sm btn-outline-secondary" (click)="onCancel()">Cancel</button>
+        <button class="btn btn-sm btn-danger" (click)="onConfirm()" [disabled]="loading">
+          {{ loading ? 'Processing...' : confirmText }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

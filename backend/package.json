@@ -8,7 +8,12 @@
     "dev": "node --watch server.js",
     "seed": "node src/utils/seed.js"
   },
-  "keywords": ["portfolio", "api", "express", "mongodb"],
+  "keywords": [
+    "portfolio",
+    "api",
+    "express",
+    "mongodb"
+  ],
   "author": "Nitin Sharma",
   "license": "ISC",
   "dependencies": {

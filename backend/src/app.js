@@ -10,6 +10,9 @@ const adminRoutes = require('./routes/admin.routes');
 
 const app = express();
 
+// Behind Render/Vercel proxies: use the real client IP for rate limiting
+app.set('trust proxy', 1);
+
 // Security middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -27,7 +30,7 @@ app.use(cors({
     if (allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+    return callback(Object.assign(new Error('Not allowed by CORS'), { statusCode: 403 }));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

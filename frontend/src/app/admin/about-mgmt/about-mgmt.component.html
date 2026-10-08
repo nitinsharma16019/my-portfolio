@@ -1,0 +1,45 @@
+<div class="admin-page">
+  <h2 class="page-title">About Section</h2>
+  <p class="page-subtitle">Update your about me content & profile image.</p>
+  @if (loading) { <app-loader [fullscreen]="true" /> }
+  @else {
+    <div class="admin-card mt-4">
+      <form [formGroup]="form" novalidate>
+        <div class="row g-3">
+
+          <!-- Profile Image Upload -->
+          <div class="col-12">
+            <label class="form-label fw-bold">Profile Image</label>
+            <div class="d-flex align-items-start gap-4">
+              <div class="profile-preview">
+                @if (imagePreview) {
+                  <img [src]="imagePreview" alt="Profile" />
+                } @else {
+                  <div class="profile-placeholder"><i class="bi bi-person-fill"></i></div>
+                }
+              </div>
+              <div class="d-flex flex-column gap-2">
+                <button type="button" class="upload-btn" [disabled]="uploading" (click)="openFilePicker()">
+                  <i class="bi" [class.bi-cloud-upload]="!uploading" [class.bi-arrow-repeat]="uploading" [class.spin]="uploading"></i>
+                  {{ uploading ? 'Uploading...' : (imagePreview ? 'Change Photo' : 'Upload Photo') }}
+                </button>
+                <input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onImageSelect($event)" />
+                @if (imagePreview) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeImage()">
+                    <i class="bi bi-trash"></i> Remove
+                  </button>
+                }
+                <small class="text-muted">Recommended: 500×500px, JPG/PNG (max 10 MB)</small>
+                @if (imageDirty) { <small class="text-warning">Photo not saved yet — click "Save Changes".</small> }
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12"><label class="form-label">Title</label><input class="form-control" formControlName="title" /></div>
+          <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" formControlName="description" rows="8" placeholder="Your bio / about me text..."></textarea></div>
+          <div class="col-12"><button type="button" class="btn-primary-custom" [disabled]="saving" (click)="save()"><i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save Changes' }}</button></div>
+        </div>
+      </form>
+    </div>
+  }
+</div>

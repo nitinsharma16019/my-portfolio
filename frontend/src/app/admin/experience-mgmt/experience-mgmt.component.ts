@@ -11,68 +11,8 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
   selector: 'app-experience-mgmt',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, ConfirmDialogComponent, LoaderComponent],
-  template: `
-    <div class="admin-page">
-      <div class="page-header"><div><h2 class="page-title">Experience</h2><p class="page-subtitle">Manage your work experience.</p></div>
-        @if (!editing) { <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Experience</button> }
-      </div>
-      @if (editing) {
-        <div class="admin-card">
-          <h5>{{ editingId ? 'Edit' : 'Add' }} Experience</h5>
-          <form [formGroup]="form" novalidate>
-            <div class="row g-3">
-              <div class="col-md-6"><label class="form-label">Company *</label><input class="form-control" formControlName="company" /></div>
-              <div class="col-md-6"><label class="form-label">Position *</label><input class="form-control" formControlName="position" /></div>
-              <div class="col-md-4"><label class="form-label">Start Date *</label><input class="form-control" type="date" formControlName="startDate" /></div>
-              <div class="col-md-4"><label class="form-label">End Date</label><input class="form-control" type="date" formControlName="endDate" [attr.disabled]="form.get('isCurrent')?.value ? '' : null" /></div>
-              <div class="col-md-4"><label class="form-label">Current</label><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" formControlName="isCurrent" /></div></div>
-              <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" formControlName="description" rows="3"></textarea></div>
-              <div class="col-12">
-                <label class="form-label">Responsibilities</label>
-                @for (r of respArray.controls; track $index; let i = $index) {
-                  <div class="d-flex gap-2 mb-2">
-                    <input class="form-control form-control-sm" [formControl]="$any(r)" />
-                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="respArray.removeAt(i)"><i class="bi bi-x"></i></button>
-                  </div>
-                }
-                <button type="button" class="btn btn-sm btn-outline-primary" (click)="respArray.push(fb.control(''))"><i class="bi bi-plus"></i> Add</button>
-              </div>
-              <div class="col-12 d-flex gap-2 mt-2">
-                <button type="button" class="btn-primary-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save</button>
-                <button type="button" class="btn-outline-custom" (click)="cancel()">Cancel</button>
-              </div>
-            </div>
-          </form>
-        </div>
-      }
-      @if (loading) { <app-loader [fullscreen]="true" /> }
-      @else if (!editing) {
-        @for (exp of items; track exp._id) {
-          <div class="admin-card mb-3">
-            <div class="d-flex justify-content-between align-items-start">
-              <div>
-                <h5 class="mb-1">{{ exp.position }}</h5>
-                <p class="text-primary-light mb-1">{{ exp.company }}</p>
-                <small class="text-muted">{{ formatDate(exp.startDate) }} — {{ exp.isCurrent ? 'Present' : formatDate(exp.endDate) }}</small>
-              </div>
-              <div class="d-flex gap-2">
-                <button class="btn btn-sm btn-outline-primary" (click)="openEdit(exp)"><i class="bi bi-pencil-fill"></i></button>
-                <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(exp._id!)"><i class="bi bi-trash-fill"></i></button>
-              </div>
-            </div>
-          </div>
-        }
-      }
-    </div>
-    <app-confirm-dialog [show]="showDel" title="Delete Experience" message="Delete this experience?" (confirmed)="doDelete()" (cancelled)="showDel=false" />
-  `,
-  styles: [`@import 'variables'; @import 'mixins';
-    .admin-page { padding-top: 0.5rem; }
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
-    .page-title { font-size:1.75rem; font-weight:800; margin-bottom:0.25rem; }
-    .page-subtitle { color:var(--text-secondary); margin:0; }
-    .text-primary-light { color: #8B5CF6; }
-    .form-check-input:checked { background-color: #6C3CE1; border-color: #6C3CE1; }`],
+  templateUrl: './experience-mgmt.component.html',
+  styleUrl: './experience-mgmt.component.scss',
 })
 export class ExperienceMgmtComponent implements OnInit {
   items: Experience[] = [];

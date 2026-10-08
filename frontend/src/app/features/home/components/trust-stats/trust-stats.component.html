@@ -1,0 +1,15 @@
+<section class="trust-stats" id="stats">
+  <div class="container">
+    <div class="row g-4">
+      @for (stat of stats; track stat.label; let i = $index) {
+        <div class="col-6 col-md-3" appScrollAnimate>
+          <div class="stat-card" [class]="'animate-delay-' + (i + 1)">
+            <div class="stat-icon"><i [class]="stat.icon"></i></div>
+            <div class="stat-value">{{ stat.value }}</div>
+            <div class="stat-label">{{ stat.label }}</div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

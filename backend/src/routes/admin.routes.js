@@ -72,8 +72,8 @@ router.patch('/experience/reorder', auth, experienceController.reorder);
 // ==================== PROJECTS ====================
 router.get('/projects', auth, projectController.getAll);
 router.get('/projects/:id', auth, projectController.getById);
-router.post('/projects', auth, projectController.create);
-router.put('/projects/:id', auth, projectController.update);
+router.post('/projects', auth, projectValidator, validate, projectController.create);
+router.put('/projects/:id', auth, projectValidator, validate, projectController.update);
 router.delete('/projects/:id', auth, projectController.remove);
 router.patch('/projects/:id/toggle', auth, projectController.toggle);
 router.patch('/projects/reorder', auth, projectController.reorder);

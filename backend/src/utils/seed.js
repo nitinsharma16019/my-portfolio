@@ -19,6 +19,9 @@ const logger = require('./logger');
 
 const seedData = async () => {
   try {
+    if (!process.env.ADMIN_PASSWORD) {
+      throw new Error('ADMIN_PASSWORD env var is required for seeding (no default password).');
+    }
     await connectDB();
     logger.info('Starting seed...');
 
@@ -28,7 +31,7 @@ const seedData = async () => {
       await Admin.create({
         name: 'Nitin Sharma',
         email: process.env.ADMIN_EMAIL || 'admin@nitinsharma.dev',
-        password: process.env.ADMIN_PASSWORD || 'Admin@123',
+        password: process.env.ADMIN_PASSWORD,
       });
       logger.info('Admin account created');
     } else {

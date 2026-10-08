@@ -7,16 +7,8 @@ import { AdminTopbarComponent } from './components/admin-topbar/admin-topbar.com
   selector: 'app-admin-layout',
   standalone: true,
   imports: [RouterOutlet, AdminSidebarComponent, AdminTopbarComponent],
-  template: `
-    <div class="admin-layout">
-      <app-admin-sidebar [isOpen]="sidebarOpen" (close)="sidebarOpen = false" />
-      <app-admin-topbar (toggleSidebar)="sidebarOpen = !sidebarOpen" />
-      <main class="admin-content" (click)="sidebarOpen = false">
-        <router-outlet />
-      </main>
-    </div>
-  `,
-  styles: [`.admin-content { padding-top: 80px; }`],
+  templateUrl: './admin-layout.component.html',
+  styleUrl: './admin-layout.component.scss',
 })
 export class AdminLayoutComponent {
   sidebarOpen = false;

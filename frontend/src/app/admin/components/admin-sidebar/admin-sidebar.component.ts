@@ -7,31 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
   selector: 'app-admin-sidebar',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <aside class="sidebar" [class.open]="isOpen">
-      <div class="sidebar-header">
-        <div class="sidebar-brand">
-          <span class="brand-icon">N</span>
-          <span class="brand-text">Admin Panel</span>
-        </div>
-        <button class="sidebar-close d-lg-none" (click)="close.emit()"><i class="bi bi-x-lg"></i></button>
-      </div>
-      <nav class="sidebar-nav">
-        @for (item of menuItems; track item.route) {
-          <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact: item.exact || false}" class="sidebar-link" (click)="close.emit()">
-            <i [class]="item.icon"></i>
-            <span>{{ item.label }}</span>
-            @if (item.badge) { <span class="sidebar-badge">{{ item.badge }}</span> }
-          </a>
-        }
-      </nav>
-      <div class="sidebar-footer">
-        <button class="sidebar-link logout" (click)="logout()">
-          <i class="bi bi-box-arrow-left"></i><span>Logout</span>
-        </button>
-      </div>
-    </aside>
-  `,
+  templateUrl: './admin-sidebar.component.html',
   styleUrl: './admin-sidebar.component.scss',
 })
 export class AdminSidebarComponent {

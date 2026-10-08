@@ -6,28 +6,7 @@ import { ScrollAnimateDirective } from '../../../../shared/directives/scroll-ani
   selector: 'app-why-hire-me',
   standalone: true,
   imports: [CommonModule, ScrollAnimateDirective],
-  template: `
-    <section class="section-alt" id="why-me">
-      <div class="container">
-        <div class="text-center mb-5" appScrollAnimate>
-          <h2 class="section-title">Why <span class="gradient-text">Hire Me</span></h2>
-          <p class="section-subtitle mx-auto">What sets me apart and why clients trust me with their projects.</p>
-        </div>
-        <div class="row g-4">
-          @for (item of reasons; track item.title; let i = $index) {
-            <div class="col-md-6 col-lg-4" appScrollAnimate>
-              <div class="reason-card">
-                <div class="reason-number">0{{ i + 1 }}</div>
-                <div class="reason-icon"><i [class]="item.icon"></i></div>
-                <h4 class="reason-title">{{ item.title }}</h4>
-                <p class="reason-desc">{{ item.description }}</p>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-    </section>
-  `,
+  templateUrl: './why-hire-me.component.html',
   styleUrl: './why-hire-me.component.scss',
 })
 export class WhyHireMeComponent {

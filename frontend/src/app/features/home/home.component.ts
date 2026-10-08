@@ -23,22 +23,8 @@ import { SeoService } from '../../core/services/seo.service';
     WhyHireMeComponent, AboutSectionComponent,
     CtaSectionComponent, ContactSectionComponent, FooterComponent,
   ],
-  template: `
-    <app-navbar />
-    <main>
-      <app-hero />
-      <app-trust-stats />
-      <app-services-section />
-      <app-featured-projects />
-      <app-skills-section />
-      <app-experience-timeline />
-      <app-why-hire-me />
-      <app-about-section />
-      <app-cta-section />
-      <app-contact-section />
-    </main>
-    <app-footer />
-  `,
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.scss',
 })
 export class HomeComponent implements OnInit {
   constructor(private seo: SeoService) {}

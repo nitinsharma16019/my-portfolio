@@ -1,0 +1,65 @@
+<div class="admin-page">
+  <h2 class="page-title">Profile</h2>
+  <p class="page-subtitle">Manage your personal information, photo & resume.</p>
+  @if (loading) { <app-loader [fullscreen]="true" /> }
+  @else {
+    <div class="admin-card mt-4">
+      <form [formGroup]="form" novalidate>
+        <div class="row g-3">
+
+          <!-- Profile Image -->
+          <div class="col-12">
+            <label class="form-label fw-bold">Profile Photo</label>
+            <div class="d-flex align-items-start gap-4">
+              <div class="avatar-preview">
+                @if (avatarPreview) {
+                  <img [src]="avatarPreview" alt="Profile" />
+                } @else {
+                  <div class="avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                }
+              </div>
+              <div class="d-flex flex-column gap-2">
+                <button type="button" class="upload-btn" [disabled]="uploadingAvatar" (click)="avatarInput.click()">
+                  <i class="bi" [class.bi-cloud-upload]="!uploadingAvatar" [class.bi-arrow-repeat]="uploadingAvatar" [class.spin]="uploadingAvatar"></i>
+                  {{ uploadingAvatar ? 'Uploading...' : (avatarPreview ? 'Change Photo' : 'Upload Photo') }}
+                </button>
+                <input #avatarInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onAvatarSelect($event)" />
+                @if (avatarPreview) {
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeAvatar()"><i class="bi bi-trash"></i> Remove</button>
+                }
+                @if (unsaved) { <small class="text-warning">Changes not saved yet — click "Save Changes".</small> }
+              </div>
+            </div>
+          </div>
+
+          <!-- Resume Upload -->
+          <div class="col-12">
+            <label class="form-label fw-bold">Resume / CV</label>
+            <div class="d-flex align-items-center gap-3">
+              @if (resumeFileName) {
+                <div class="resume-info">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger"></i>
+                  <span>{{ resumeFileName }}</span>
+                  <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="removeResume()"><i class="bi bi-x"></i></button>
+                </div>
+              }
+              <button type="button" class="upload-btn" [disabled]="uploadingResume" (click)="resumeInput.click()">
+                <i class="bi" [class.bi-cloud-upload]="!uploadingResume" [class.bi-arrow-repeat]="uploadingResume" [class.spin]="uploadingResume"></i>
+                {{ uploadingResume ? 'Uploading...' : (resumeFileName ? 'Replace' : 'Upload Resume') }}
+              </button>
+              <input #resumeInput type="file" accept=".pdf,.doc,.docx,application/pdf" hidden (change)="onResumeSelect($event)" />
+            </div>
+          </div>
+
+          <div class="col-md-6"><label class="form-label">Full Name *</label><input class="form-control" formControlName="name" /></div>
+          <div class="col-md-6"><label class="form-label">Professional Title *</label><input class="form-control" formControlName="title" /></div>
+          <div class="col-12"><label class="form-label">Short Introduction</label><textarea class="form-control" formControlName="shortIntro" rows="3"></textarea></div>
+          <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" formControlName="email" type="email" /></div>
+          <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" formControlName="phone" /></div>
+          <div class="col-12"><label class="form-label">Location</label><input class="form-control" formControlName="location" /></div>
+          <div class="col-12"><button type="button" class="btn-primary-custom" [disabled]="saving" (click)="save()"><i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save Changes' }}</button></div>
+        </div>
+      </form>
+    </div>
+  }
+</div>

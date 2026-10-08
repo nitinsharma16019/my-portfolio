@@ -14,7 +14,7 @@
       @for (card of statCards; track card.key) {
         <div class="col-md-6 col-lg-4">
           <div class="stat-card">
-            <div class="stat-icon-wrap" [style.background]="'rgba(' + card.color + ', 0.1)'">
+            <div class="stat-icon-wrap" [style.background]="card.color + '1A'">
               <i [class]="card.icon" [style.color]="card.color"></i>
             </div>
             <div>

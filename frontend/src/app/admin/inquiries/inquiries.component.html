@@ -1,0 +1,61 @@
+<div class="admin-page">
+  <h2 class="page-title">Inquiries</h2>
+  <p class="page-subtitle">Manage incoming project inquiries.</p>
+
+  <div class="d-flex gap-2 my-3 flex-wrap">
+    @for (s of statuses; track s.value) {
+      <button class="btn btn-sm" [class.btn-primary]="filterStatus === s.value" [class.btn-outline-secondary]="filterStatus !== s.value" (click)="filterStatus = s.value; load()">{{ s.label }}</button>
+    }
+  </div>
+
+  @if (loading) { <app-loader [fullscreen]="true" /> }
+  @else {
+    @if (inquiries.length === 0) {
+      <p class="text-muted text-center py-4">No inquiries found.</p>
+    } @else {
+      @for (inq of inquiries; track inq._id) {
+        <div class="admin-card mb-3">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div style="flex:1; min-width:200px;">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <strong>{{ inq.name }}</strong>
+                <span class="admin-badge" [ngClass]="inq.status">{{ inq.status }}</span>
+              </div>
+              <p class="text-muted mb-1" style="font-size:0.85rem;">{{ inq.email }} · {{ formatDate(inq.createdAt) }}</p>
+              @if (inq.projectType) { <p class="mb-1" style="font-size:0.85rem;"><strong>Project:</strong> {{ inq.projectType }} @if (inq.budgetRange) { · <strong>Budget:</strong> {{ inq.budgetRange }} }</p> }
+              <p class="mb-0" style="font-size:0.9rem;">{{ inq.message }}</p>
+              @if (selectedId === inq._id) {
+                <div class="mt-2 p-2 rounded" style="background:var(--bg-primary);">
+                  <label class="form-label" style="font-size:0.8rem;">Update Status</label>
+                  <select class="form-select form-select-sm mb-2" [(ngModel)]="newStatus">
+                    <option value="new">New</option><option value="contacted">Contacted</option>
+                    <option value="in_progress">In Progress</option><option value="completed">Completed</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                  <label class="form-label" style="font-size:0.8rem;">Admin Notes</label>
+                  <textarea class="form-control form-control-sm mb-2" [(ngModel)]="adminNotes" rows="2"></textarea>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-primary" (click)="updateStatus(inq._id!)">Save</button>
+                    <button class="btn btn-sm btn-outline-secondary" (click)="selectedId=null">Cancel</button>
+                  </div>
+                </div>
+              }
+            </div>
+            <div class="d-flex gap-1">
+              <button class="btn btn-sm btn-outline-primary" (click)="toggleDetail(inq)" title="Edit status"><i class="bi bi-pencil-fill"></i></button>
+              <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(inq._id!)" title="Delete"><i class="bi bi-trash-fill"></i></button>
+            </div>
+          </div>
+        </div>
+      }
+      @if (totalPages > 1) {
+        <div class="d-flex justify-content-center gap-2 mt-3">
+          <button class="btn btn-sm btn-outline-secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Prev</button>
+          <span class="align-self-center" style="font-size:0.85rem;">Page {{ page }} of {{ totalPages }}</span>
+          <button class="btn btn-sm btn-outline-secondary" [disabled]="page >= totalPages" (click)="page = page + 1; load()">Next</button>
+        </div>
+      }
+    }
+  }
+</div>
+<app-confirm-dialog [show]="showDel" title="Delete Inquiry" message="Delete this inquiry permanently?" (confirmed)="doDelete()" (cancelled)="showDel=false" />

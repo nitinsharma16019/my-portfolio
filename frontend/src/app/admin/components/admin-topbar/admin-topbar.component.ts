@@ -7,26 +7,7 @@ import { ThemeService, ThemeOption } from '../../../core/services/theme.service'
   selector: 'app-admin-topbar',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <header class="topbar">
-      <button class="topbar-toggle d-lg-none" (click)="toggleSidebar.emit()">
-        <i class="bi bi-list"></i>
-      </button>
-      <div class="topbar-spacer"></div>
-      <div class="topbar-actions">
-        <button class="topbar-btn" (click)="themeService.toggleTheme()" [attr.aria-label]="'Theme: ' + currentThemeOption.label">
-          <i class="bi" [ngClass]="currentThemeOption.icon"></i>
-        </button>
-        <a href="/" target="_blank" class="topbar-btn" aria-label="View site">
-          <i class="bi bi-box-arrow-up-right"></i>
-        </a>
-        <div class="topbar-user">
-          <span class="user-avatar">{{ adminInitial }}</span>
-          <span class="user-name d-none d-md-inline">{{ adminName }}</span>
-        </div>
-      </div>
-    </header>
-  `,
+  templateUrl: './admin-topbar.component.html',
   styleUrl: './admin-topbar.component.scss',
 })
 export class AdminTopbarComponent {
