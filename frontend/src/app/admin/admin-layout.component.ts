@@ -12,4 +12,10 @@ import { AdminTopbarComponent } from './components/admin-topbar/admin-topbar.com
 })
 export class AdminLayoutComponent {
   sidebarOpen = false;
+
+  // Must not return `false`: Angular calls preventDefault() on a handler that
+  // evaluates to false, which was cancelling file-picker clicks inside <main>.
+  closeSidebar(): void {
+    this.sidebarOpen = false;
+  }
 }

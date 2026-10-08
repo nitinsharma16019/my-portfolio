@@ -1,7 +1,7 @@
 <div class="admin-layout">
   <app-admin-sidebar [isOpen]="sidebarOpen" (close)="sidebarOpen = false" />
   <app-admin-topbar (toggleSidebar)="sidebarOpen = !sidebarOpen" />
-  <main class="admin-content" (click)="sidebarOpen = false">
+  <main class="admin-content" (click)="closeSidebar()">
     <router-outlet />
   </main>
 </div>
