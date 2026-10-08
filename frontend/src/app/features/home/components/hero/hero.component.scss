@@ -68,6 +68,13 @@
 // Code block visual
 .hero-visual { position: relative; z-index: 1; }
 
+.hero-image {
+  display: block; width: 100%; max-width: 520px; margin-left: auto;
+  aspect-ratio: 1 / 1; object-fit: cover;
+  border-radius: $radius-xl; border: 1px solid var(--border-color);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), $shadow-glow;
+}
+
 .visual-card {
   background: var(--card-bg); border: 1px solid var(--border-color);
   border-radius: $radius-lg; overflow: hidden;

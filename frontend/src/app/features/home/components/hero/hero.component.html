@@ -36,6 +36,9 @@
         </div>
         <div class="col-lg-5 d-none d-lg-block" appScrollAnimate>
           <div class="hero-visual">
+            @if (hero.heroImage?.url) {
+              <img class="hero-image" [src]="hero.heroImage.url" [alt]="hero.heading" />
+            } @else {
             <div class="visual-card">
               <div class="code-block">
                 <div class="code-header">
@@ -52,6 +55,7 @@
 {{ '}' }};</code></pre>
               </div>
             </div>
+            }
           </div>
         </div>
       </div>
