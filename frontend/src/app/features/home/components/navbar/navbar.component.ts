@@ -20,6 +20,8 @@ export class NavbarComponent implements OnInit {
   currentTheme: Theme = 'dark';
   currentThemeOption!: ThemeOption;
   themes: ThemeOption[] = [];
+  activeSection = '#home';
+  scrollProgress = 0;
 
   navLinks = [
     { label: 'Home', href: '#home' },
@@ -37,9 +39,16 @@ export class NavbarComponent implements OnInit {
     private elRef: ElementRef
   ) {}
 
+  get initials(): string {
+    const name = (this.profile?.name || 'Nitin Sharma').trim();
+    const parts = name.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] || 'N') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+  }
+
   ngOnInit(): void {
     this.themes = this.themeService.themes;
-    this.portfolioService.getProfile().subscribe((p) => (this.profile = p));
+    this.currentThemeOption = this.themeService.getThemeOption(this.themeService.currentTheme);
+    this.portfolioService.getProfile().subscribe({ next: (p) => (this.profile = p), error: () => {} });
     this.themeService.theme$.subscribe((t) => {
       this.currentTheme = t;
       this.currentThemeOption = this.themeService.getThemeOption(t);
@@ -48,7 +57,20 @@ export class NavbarComponent implements OnInit {
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.isScrolled = window.scrollY > 50;
+    const y = window.scrollY;
+    this.isScrolled = y > 24;
+
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    this.scrollProgress = max > 0 ? Math.min(1, y / max) : 0;
+
+    // Scroll-spy: the last section whose top has passed the navbar
+    const offset = 140;
+    let current = this.navLinks[0].href;
+    for (const link of this.navLinks) {
+      const el = document.querySelector(link.href) as HTMLElement | null;
+      if (el && el.getBoundingClientRect().top - offset <= 0) current = link.href;
+    }
+    this.activeSection = current;
   }
 
   @HostListener('document:click', ['$event'])
@@ -57,6 +79,12 @@ export class NavbarComponent implements OnInit {
     if (this.themePickerOpen && !target.closest('.theme-picker-wrapper')) {
       this.themePickerOpen = false;
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.themePickerOpen = false;
+    this.mobileMenuOpen = false;
   }
 
   toggleThemePicker(): void {
@@ -79,7 +107,10 @@ export class NavbarComponent implements OnInit {
   scrollTo(href: string, event: Event): void {
     event.preventDefault();
     this.closeMobile();
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    const el = document.querySelector(href) as HTMLElement | null;
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      if (href === '#main-content') el.focus({ preventScroll: true });
+    }
   }
 }

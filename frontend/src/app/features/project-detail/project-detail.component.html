@@ -1,179 +1,171 @@
 <div class="project-detail-page">
-  <!-- Back Navigation -->
-  <nav class="detail-nav">
-    <div class="container">
+  <header class="detail-nav">
+    <div class="container detail-nav-inner">
       <a routerLink="/" fragment="projects" class="back-link">
-        <i class="bi bi-arrow-left"></i> Back to Portfolio
+        <span class="back-icon" aria-hidden="true"><i class="bi bi-arrow-left"></i></span> Back to portfolio
       </a>
+      <a routerLink="/" fragment="contact" class="btn-primary-custom btn-sm-custom">Hire me <i class="bi bi-arrow-up-right"></i></a>
     </div>
-  </nav>
+  </header>
 
   @if (loading) {
     <app-loader [fullscreen]="true" message="Loading project..." />
   } @else if (error || !project) {
-    <div class="container py-5 text-center">
-      <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: var(--text-muted);"></i>
-      <h3 class="mt-3">Project Not Found</h3>
-      <p class="text-secondary">The project you're looking for doesn't exist or has been removed.</p>
-      <a routerLink="/" class="btn-primary-custom mt-3"><i class="bi bi-house-fill"></i> Go Home</a>
+    <div class="container not-found">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-compass"></i></div>
+        <h4>Project not found</h4>
+        <p>The project you're looking for doesn't exist or has been removed.</p>
+        <a routerLink="/" class="btn-primary-custom"><i class="bi bi-house"></i> Go home</a>
+      </div>
     </div>
   } @else {
-    <!-- Hero -->
-    <section class="detail-hero">
-      <div class="container">
-        <div class="row align-items-center">
-          <div class="col-lg-7">
-            @if (project.category) {
-              <span class="detail-category">{{ project.category.name }}</span>
-            }
+    <main>
+      <!-- Hero -->
+      <section class="detail-hero">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a routerLink="/">Home</a><i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <a routerLink="/" fragment="projects">Projects</a><i class="bi bi-chevron-right" aria-hidden="true"></i>
+            <span aria-current="page">{{ project.title }}</span>
+          </nav>
+          <div class="detail-head">
+            @if (project.category) { <span class="eyebrow">{{ project.category.name }}</span> }
             <h1 class="detail-title">{{ project.title }}</h1>
             <p class="detail-short">{{ project.shortDescription }}</p>
-            <div class="detail-tech">
-              @for (tech of project.technologies; track tech) {
-                <span class="tech-badge">{{ tech }}</span>
-              }
-            </div>
             <div class="detail-actions">
               @if (project.liveUrl) {
-                <a [href]="project.liveUrl" target="_blank" class="btn-primary-custom">
+                <a [href]="project.liveUrl" target="_blank" rel="noopener" class="btn-primary-custom">
                   <i class="bi bi-box-arrow-up-right"></i> Live Demo
                 </a>
               }
               @if (project.githubUrl) {
-                <a [href]="project.githubUrl" target="_blank" class="btn-outline-custom">
+                <a [href]="project.githubUrl" target="_blank" rel="noopener" class="btn-outline-custom">
                   <i class="bi bi-github"></i> Source Code
                 </a>
               }
             </div>
           </div>
-          <div class="col-lg-5 mt-4 mt-lg-0">
-            @if (allImages.length > 1) {
-              <div class="hero-carousel">
-                @for (img of allImages; track img.url; let i = $index) {
-                  <img [src]="img.url" [alt]="img.caption" class="detail-image" [class.active]="activeImageIndex === i" />
-                }
-                <button class="carousel-arrow prev" (click)="prevImage()"><i class="bi bi-chevron-left"></i></button>
-                <button class="carousel-arrow next" (click)="nextImage()"><i class="bi bi-chevron-right"></i></button>
-                <div class="carousel-dots">
+
+          <div class="showcase">
+            @if (allImages.length) {
+              <div class="browser-frame">
+                <div class="browser-bar" aria-hidden="true">
+                  <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                  <span class="browser-url">{{ project.liveUrl || project.slug }}</span>
+                </div>
+                <div class="hero-carousel" [class.single]="allImages.length === 1">
                   @for (img of allImages; track img.url; let i = $index) {
-                    <span class="dot" [class.active]="activeImageIndex === i" (click)="goToImage(i)"></span>
+                    <img [src]="img.url" [alt]="img.caption || project.title" class="detail-image" [class.active]="activeImageIndex === i"
+                      [attr.loading]="i === 0 ? 'eager' : 'lazy'" decoding="async" />
+                  }
+                  @if (allImages.length > 1) {
+                    <button type="button" class="carousel-arrow prev" (click)="prevImage()" aria-label="Previous image"><i class="bi bi-chevron-left"></i></button>
+                    <button type="button" class="carousel-arrow next" (click)="nextImage()" aria-label="Next image"><i class="bi bi-chevron-right"></i></button>
                   }
                 </div>
               </div>
-            } @else if (allImages.length === 1) {
-              <img [src]="allImages[0].url" [alt]="project.title" class="detail-image" />
+              @if (allImages.length > 1) {
+                <div class="gallery-thumbs" role="group" aria-label="Project screenshots">
+                  @for (img of allImages; track img.url; let i = $index) {
+                    <button type="button" class="thumb-btn" [class.active]="activeImageIndex === i" (click)="goToImage(i)"
+                      [attr.aria-label]="'Show screenshot ' + (i + 1)" [attr.aria-pressed]="activeImageIndex === i">
+                      <img [src]="img.url" [alt]="" loading="lazy" />
+                    </button>
+                  }
+                </div>
+              }
             } @else {
-              <div class="detail-image-placeholder"><i class="bi bi-code-square"></i></div>
-            }
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Content -->
-    <section class="detail-content">
-      <div class="container">
-        <div class="row g-5">
-          <div class="col-lg-8">
-            @if (project.fullDescription) {
-              <div class="content-block">
-                <h3><i class="bi bi-info-circle-fill"></i> Overview</h3>
-                <p>{{ project.fullDescription }}</p>
-              </div>
-            }
-            @if (project.problem) {
-              <div class="content-block">
-                <h3><i class="bi bi-exclamation-triangle-fill"></i> The Problem</h3>
-                <p>{{ project.problem }}</p>
-              </div>
-            }
-            @if (project.solution) {
-              <div class="content-block">
-                <h3><i class="bi bi-lightbulb-fill"></i> The Solution</h3>
-                <p>{{ project.solution }}</p>
-              </div>
-            }
-            @if (project.features?.length) {
-              <div class="content-block">
-                <h3><i class="bi bi-check2-all"></i> Key Features</h3>
-                <ul class="feature-list">
-                  @for (f of project.features; track f) { <li>{{ f }}</li> }
-                </ul>
-              </div>
-            }
-            @if (project.myContribution) {
-              <div class="content-block highlight">
-                <h3><i class="bi bi-person-fill-gear"></i> My Contribution</h3>
-                <p>{{ project.myContribution }}</p>
-              </div>
-            }
-          </div>
-          <div class="col-lg-4">
-            <div class="sidebar-card">
-              <h4>Technologies Used</h4>
-              <div class="sidebar-tech">
-                @for (tech of project.technologies; track tech) {
-                  <span class="tech-badge">{{ tech }}</span>
-                }
-              </div>
-            </div>
-            @if (project.category) {
-              <div class="sidebar-card">
-                <h4>Category</h4>
-                <span class="category-tag">{{ project.category.name }}</span>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Gallery -->
-    @if (allImages.length > 1) {
-      <section class="detail-gallery">
-        <div class="container">
-          <h3 class="mb-4"><i class="bi bi-images"></i> Project Gallery</h3>
-          <div class="gallery-carousel">
-            <div class="gallery-track">
-              @for (img of allImages; track img.url; let i = $index) {
-                <img
-                  [src]="img.url"
-                  [alt]="img.caption || project.title"
-                  class="gallery-slide"
-                  [class.active]="activeImageIndex === i"
-                  loading="lazy"
-                  (click)="goToImage(i)" />
-              }
-            </div>
-            <button class="gallery-arrow prev" (click)="prevImage()"><i class="bi bi-chevron-left"></i></button>
-            <button class="gallery-arrow next" (click)="nextImage()"><i class="bi bi-chevron-right"></i></button>
-            <div class="gallery-dots">
-              @for (img of allImages; track img.url; let i = $index) {
-                <span class="dot" [class.active]="activeImageIndex === i" (click)="goToImage(i)"></span>
-              }
-            </div>
-          </div>
-          <div class="gallery-thumbs">
-            @for (img of allImages; track img.url; let i = $index) {
-              <img
-                [src]="img.url"
-                [alt]="img.caption || 'Thumbnail'"
-                class="gallery-thumb"
-                [class.active]="activeImageIndex === i"
-                (click)="goToImage(i)" />
+              <div class="detail-image-placeholder" aria-hidden="true"><i class="bi bi-window-stack"></i></div>
             }
           </div>
         </div>
       </section>
-    }
 
-    <!-- CTA -->
-    <section class="detail-cta">
-      <div class="container text-center">
-        <h3>Interested in a similar project?</h3>
-        <p>Let's discuss how I can build something amazing for your business.</p>
-        <a routerLink="/" fragment="contact" class="btn-primary-custom"><i class="bi bi-chat-dots-fill"></i> Let's Talk</a>
-      </div>
-    </section>
+      <!-- Content -->
+      <section class="detail-content">
+        <div class="container">
+          <div class="row g-5">
+            <div class="col-lg-8">
+              @if (project.fullDescription) {
+                <article class="content-block">
+                  <h2><span class="block-icon"><i class="bi bi-info-circle"></i></span> Overview</h2>
+                  <p>{{ project.fullDescription }}</p>
+                </article>
+              }
+              @if (project.problem || project.solution) {
+                <div class="ps-grid">
+                  @if (project.problem) {
+                    <article class="content-block problem">
+                      <h2><span class="block-icon"><i class="bi bi-exclamation-diamond"></i></span> The Problem</h2>
+                      <p>{{ project.problem }}</p>
+                    </article>
+                  }
+                  @if (project.solution) {
+                    <article class="content-block solution">
+                      <h2><span class="block-icon"><i class="bi bi-lightbulb"></i></span> The Solution</h2>
+                      <p>{{ project.solution }}</p>
+                    </article>
+                  }
+                </div>
+              }
+              @if (project.features?.length) {
+                <article class="content-block">
+                  <h2><span class="block-icon"><i class="bi bi-check2-all"></i></span> Key Features</h2>
+                  <ul class="feature-list">
+                    @for (f of project.features; track f) { <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> {{ f }}</li> }
+                  </ul>
+                </article>
+              }
+              @if (project.myContribution) {
+                <article class="content-block highlight">
+                  <h2><span class="block-icon"><i class="bi bi-person-gear"></i></span> My Contribution</h2>
+                  <p>{{ project.myContribution }}</p>
+                </article>
+              }
+            </div>
+            <aside class="col-lg-4">
+              <div class="sidebar-sticky">
+                <div class="sidebar-card">
+                  <h3>Project info</h3>
+                  <dl class="info-list">
+                    @if (project.category) {
+                      <div><dt>Category</dt><dd>{{ project.category.name }}</dd></div>
+                    }
+                    <div><dt>Tech stack</dt><dd>{{ project.technologies?.length || 0 }} {{ project.technologies?.length === 1 ? 'technology' : 'technologies' }}</dd></div>
+                    @if (project.liveUrl) {
+                      <div><dt>Live</dt><dd><a [href]="project.liveUrl" target="_blank" rel="noopener">Visit site <i class="bi bi-arrow-up-right"></i></a></dd></div>
+                    }
+                    @if (project.githubUrl) {
+                      <div><dt>Code</dt><dd><a [href]="project.githubUrl" target="_blank" rel="noopener">GitHub <i class="bi bi-arrow-up-right"></i></a></dd></div>
+                    }
+                  </dl>
+                </div>
+                @if (project.technologies?.length) {
+                  <div class="sidebar-card">
+                    <h3>Technologies used</h3>
+                    <div class="sidebar-tech">
+                      @for (tech of project.technologies; track tech) { <span class="tech-badge">{{ tech }}</span> }
+                    </div>
+                  </div>
+                }
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="detail-cta">
+        <div class="container">
+          <div class="cta-box">
+            <h2>Interested in a similar project?</h2>
+            <p>Let's discuss how I can build something amazing for your business.</p>
+            <a routerLink="/" fragment="contact" class="btn-primary-custom btn-lg-custom"><i class="bi bi-chat-dots"></i> Let's Talk</a>
+          </div>
+        </div>
+      </section>
+    </main>
   }
 </div>

@@ -1,3 +1,8 @@
-.admin-page { padding-top: 0.5rem; }
-.page-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 0.25rem; }
-.page-subtitle { color: var(--text-secondary); }
+.form-narrow { max-width: 920px; }
+.input-icon {
+  position: relative;
+  > i { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); z-index: 2; font-size: 0.95rem; }
+  > i.status { color: var(--success); font-size: 0.55rem; }
+  .form-control { padding-left: 2.5rem; }
+  &:focus-within > i:not(.status) { color: var(--primary-light); }
+}

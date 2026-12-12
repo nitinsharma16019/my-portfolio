@@ -1,7 +1,10 @@
-<div class="admin-layout">
-  <app-admin-sidebar [isOpen]="sidebarOpen" (close)="sidebarOpen = false" />
-  <app-admin-topbar (toggleSidebar)="sidebarOpen = !sidebarOpen" />
-  <main class="admin-content" (click)="closeSidebar()">
+<div class="admin-layout" [class.collapsed]="collapsed">
+  <app-admin-sidebar [isOpen]="sidebarOpen" [collapsed]="collapsed" (close)="sidebarOpen = false" (toggleCollapse)="toggleCollapse()" />
+  @if (sidebarOpen) {
+    <div class="sidebar-backdrop" (click)="sidebarOpen = false" aria-hidden="true"></div>
+  }
+  <app-admin-topbar [collapsed]="collapsed" (toggleSidebar)="sidebarOpen = !sidebarOpen" />
+  <main class="admin-content" id="admin-main" (click)="closeSidebar()">
     <router-outlet />
   </main>
 </div>

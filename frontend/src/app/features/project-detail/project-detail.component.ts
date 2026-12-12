@@ -37,7 +37,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
           this.project = p;
           this.loading = false;
           if (p) {
-            this.seo.setProjectPage(p.title, p.shortDescription || p.fullDescription || '');
+            this.seo.setProjectPage(p.title, p.shortDescription || p.fullDescription || '', p.thumbnail?.url || undefined);
             this.buildImageList(p);
             if (this.allImages.length > 1) this.startAutoplay();
           }
@@ -69,19 +69,32 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
 
   goToImage(index: number): void {
     this.activeImageIndex = index;
+    this.restartAutoplay();
   }
 
   prevImage(): void {
     this.activeImageIndex = this.activeImageIndex > 0
       ? this.activeImageIndex - 1
       : this.allImages.length - 1;
+    this.restartAutoplay();
   }
 
   nextImage(): void {
     this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
+    this.restartAutoplay();
+  }
+
+  /** Manual navigation resets the timer so the slide doesn't jump right away. */
+  private restartAutoplay(): void {
+    if (!this.carouselTimer) return;
+    clearInterval(this.carouselTimer);
+    this.carouselTimer = null;
+    this.startAutoplay();
   }
 
   private startAutoplay(): void {
+    const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
     this.carouselTimer = setInterval(() => {
       this.activeImageIndex = (this.activeImageIndex + 1) % this.allImages.length;
     }, 4000);

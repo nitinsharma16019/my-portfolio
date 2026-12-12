@@ -16,6 +16,7 @@ export class LoginComponent {
   loginForm: FormGroup;
   loading = false;
   showPassword = false;
+  year = new Date().getFullYear();
 
   constructor(
     private fb: FormBuilder,

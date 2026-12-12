@@ -13,10 +13,14 @@ import { SkillCategory } from '../../../../core/models';
 })
 export class SkillsSectionComponent implements OnInit {
   skills: SkillCategory[] = [];
+  loading = true;
 
   constructor(private portfolioService: PortfolioService) {}
 
   ngOnInit(): void {
-    this.portfolioService.getSkills().subscribe((s) => (this.skills = s || []));
+    this.portfolioService.getSkills().subscribe({
+      next: (s) => { this.skills = s || []; this.loading = false; },
+      error: () => { this.loading = false; },
+    });
   }
 }

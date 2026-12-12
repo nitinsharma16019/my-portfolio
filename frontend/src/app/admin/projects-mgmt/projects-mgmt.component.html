@@ -1,108 +1,211 @@
 <div class="admin-page">
-  <div class="page-header"><div><h2 class="page-title">Projects</h2><p class="page-subtitle">Manage your portfolio projects.</p></div>
-    @if (!editing) { <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Project</button> }
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ editing ? (editingId ? 'Edit project' : 'New project') : 'Projects' }}</h1>
+      <p class="page-subtitle">{{ editing ? 'Fill in the case-study details shown on your public project page.' : 'Manage your portfolio projects and case studies.' }}</p>
+    </div>
+    @if (!editing) {
+      <button type="button" class="btn-primary-custom btn-sm-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add project</button>
+    } @else {
+      <button type="button" class="btn-ghost btn-sm-custom" (click)="cancel()"><i class="bi bi-arrow-left"></i> Back to list</button>
+    }
   </div>
+
   @if (editing) {
-    <div class="admin-card">
-      <h5>{{ editingId ? 'Edit' : 'Create' }} Project</h5>
-      <form [formGroup]="form" novalidate>
-        <div class="row g-3">
-          <div class="col-md-8"><label class="form-label">Title *</label><input class="form-control" formControlName="title" /></div>
-          <div class="col-md-4"><label class="form-label">Slug *</label><input class="form-control" formControlName="slug" /></div>
-          <div class="col-12"><label class="form-label">Short Description</label><textarea class="form-control" formControlName="shortDescription" rows="2"></textarea></div>
-          <div class="col-12"><label class="form-label">Full Description</label><textarea class="form-control" formControlName="fullDescription" rows="4"></textarea></div>
-          <div class="col-md-6"><label class="form-label">Problem</label><textarea class="form-control" formControlName="problem" rows="3"></textarea></div>
-          <div class="col-md-6"><label class="form-label">Solution</label><textarea class="form-control" formControlName="solution" rows="3"></textarea></div>
-          <div class="col-12"><label class="form-label">My Contribution</label><textarea class="form-control" formControlName="myContribution" rows="2"></textarea></div>
-          <div class="col-md-6"><label class="form-label">Category</label>
-            <select class="form-select" formControlName="category"><option value="">None</option>
+    <form [formGroup]="form" novalidate class="editor-grid">
+      <div class="editor-main">
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-card-text"></i> Basics</h2>
+          <div class="row g-3 mt-1">
+            <div class="col-md-8">
+              <label class="form-label" for="p-title">Title *</label>
+              <input id="p-title" class="form-control" formControlName="title" placeholder="e.g. Realtime CRM Platform"
+                [class.is-invalid]="form.get('title')?.touched && form.get('title')?.invalid" />
+              @if (form.get('title')?.touched && form.get('title')?.invalid) { <div class="invalid-feedback">Title is required</div> }
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="p-slug">Slug *</label>
+              <input id="p-slug" class="form-control font-mono" formControlName="slug" placeholder="realtime-crm"
+                [class.is-invalid]="form.get('slug')?.touched && form.get('slug')?.invalid" />
+              @if (form.get('slug')?.touched && form.get('slug')?.invalid) { <div class="invalid-feedback">Slug is required</div> }
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="p-short">Short description</label>
+              <textarea id="p-short" class="form-control" formControlName="shortDescription" rows="2" placeholder="One or two lines shown on the project card"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="p-full">Full description</label>
+              <textarea id="p-full" class="form-control" formControlName="fullDescription" rows="4"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-journal-text"></i> Case study</h2>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6"><label class="form-label" for="p-problem">Problem</label><textarea id="p-problem" class="form-control" formControlName="problem" rows="4"></textarea></div>
+            <div class="col-md-6"><label class="form-label" for="p-solution">Solution</label><textarea id="p-solution" class="form-control" formControlName="solution" rows="4"></textarea></div>
+            <div class="col-12"><label class="form-label" for="p-contrib">My contribution</label><textarea id="p-contrib" class="form-control" formControlName="myContribution" rows="3"></textarea></div>
+          </div>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-images"></i> Media</h2>
+          <div class="mt-3">
+            <label class="form-label">Thumbnail image</label>
+            <div class="media-field">
+              <div class="media-preview thumb">
+                @if (thumbnailPreview) {
+                  <img [src]="thumbnailPreview" alt="Thumbnail preview" />
+                  <button type="button" class="btn-remove-img" (click)="removeThumbnail()" aria-label="Remove thumbnail"><i class="bi bi-x"></i></button>
+                } @else { <i class="bi bi-image"></i> }
+              </div>
+              <div class="media-actions">
+                <label class="upload-btn">
+                  <i class="bi" [class.bi-cloud-arrow-up]="!uploadingThumbnail" [class.bi-arrow-repeat]="uploadingThumbnail" [class.spin]="uploadingThumbnail"></i>
+                  {{ uploadingThumbnail ? 'Uploading...' : (thumbnailPreview ? 'Change image' : 'Upload image') }}
+                  <input type="file" accept="image/*" hidden (change)="onThumbnailSelect($event)" />
+                </label>
+                <span class="form-hint">Shown on project cards. 16:10 works best.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <label class="form-label">Gallery images</label>
+            <div class="gallery-grid">
+              @for (img of galleryImages; track img.url; let i = $index) {
+                <div class="gallery-item">
+                  <img [src]="img.url" [alt]="'Gallery image ' + (i + 1)" />
+                  <button type="button" class="btn-remove-gallery" (click)="removeGalleryImage(i)" aria-label="Remove image"><i class="bi bi-trash3"></i></button>
+                  <input class="form-control form-control-sm" [value]="img.caption" placeholder="Caption (optional)" (input)="updateCaption(i, $event)" />
+                </div>
+              }
+              <label class="gallery-add-btn">
+                <i class="bi bi-plus-lg"></i>
+                <span>Add images</span>
+                <input type="file" accept="image/*" multiple hidden (change)="onGallerySelect($event)" />
+              </label>
+            </div>
+            @if (uploadingGallery) { <div class="form-hint mt-2"><i class="bi bi-arrow-repeat spin"></i> Uploading {{ uploadingCount }} image(s)...</div> }
+          </div>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-stack"></i> Technologies &amp; features</h2>
+          <div class="mt-3">
+            <label class="form-label" for="p-tech">Technologies</label>
+            <div class="tech-input-row">
+              <input id="p-tech" class="form-control" #techIn placeholder="Type a technology and press Enter"
+                (keydown.enter)="$event.preventDefault(); addTech(techIn.value); techIn.value=''" />
+              <button type="button" class="btn btn-outline-primary" (click)="addTech(techIn.value); techIn.value=''">Add</button>
+            </div>
+            <div class="tech-tags">
+              @for (t of techArray.controls; track $index; let i = $index) {
+                <span class="tech-tag">{{ t.value }} <button type="button" (click)="techArray.removeAt(i)" [attr.aria-label]="'Remove ' + t.value">&times;</button></span>
+              }
+              @if (!techArray.length) { <span class="form-hint m-0">No technologies added yet.</span> }
+            </div>
+          </div>
+          <div class="mt-4">
+            <label class="form-label">Key features</label>
+            @for (f of featArray.controls; track $index; let i = $index) {
+              <div class="list-row">
+                <span class="row-index">{{ i + 1 }}</span>
+                <input class="form-control form-control-sm" [formControl]="$any(f)" placeholder="Describe a feature" />
+                <button type="button" class="icon-btn danger" (click)="featArray.removeAt(i)" aria-label="Remove feature"><i class="bi bi-x-lg"></i></button>
+              </div>
+            }
+            <button type="button" class="btn btn-sm btn-outline-primary" (click)="featArray.push(fb.control(''))"><i class="bi bi-plus"></i> Add feature</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="editor-side">
+        <section class="admin-card sticky-card">
+          <h2 class="form-section-title"><i class="bi bi-sliders"></i> Publishing</h2>
+          <div class="mt-3">
+            <label class="form-label" for="p-cat">Category</label>
+            <select id="p-cat" class="form-select" formControlName="category">
+              <option value="">None</option>
               @for (c of categories; track c._id) { <option [value]="c._id">{{ c.name }}</option> }
             </select>
           </div>
-          <div class="col-md-3"><label class="form-label">Featured</label><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" formControlName="isFeatured" /></div></div>
-          <div class="col-md-3"><label class="form-label">Active</label><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" formControlName="isActive" /></div></div>
-
-          <!-- Thumbnail Upload -->
-          <div class="col-12">
-            <label class="form-label fw-bold">Thumbnail Image</label>
-            <div class="d-flex align-items-center gap-3">
-              @if (thumbnailPreview) {
-                <div class="img-preview-box">
-                  <img [src]="thumbnailPreview" alt="Thumbnail" />
-                  <button type="button" class="btn-remove-img" (click)="removeThumbnail()"><i class="bi bi-x"></i></button>
-                </div>
-              }
-              <label class="upload-btn">
-                <i class="bi bi-cloud-upload"></i> {{ thumbnailPreview ? 'Change' : 'Upload' }}
-                <input type="file" accept="image/*" hidden (change)="onThumbnailSelect($event)" />
-              </label>
-              @if (uploadingThumbnail) { <span class="text-muted small">Uploading...</span> }
-            </div>
+          <div class="toggle-row">
+            <div><strong>Featured</strong><small>Highlight on the home page</small></div>
+            <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" formControlName="isFeatured" aria-label="Featured" /></div>
           </div>
-
-          <!-- Gallery Upload -->
-          <div class="col-12">
-            <label class="form-label fw-bold">Gallery Images</label>
-            <div class="gallery-upload-area">
-              <div class="gallery-grid">
-                @for (img of galleryImages; track img.url; let i = $index) {
-                  <div class="gallery-item">
-                    <img [src]="img.url" [alt]="'Gallery ' + (i+1)" />
-                    <input class="form-control form-control-sm mt-1" [value]="img.caption" placeholder="Caption (optional)" (input)="updateCaption(i, $event)" />
-                    <button type="button" class="btn-remove-gallery" (click)="removeGalleryImage(i)"><i class="bi bi-trash"></i></button>
-                  </div>
-                }
-                <label class="gallery-add-btn">
-                  <i class="bi bi-plus-lg"></i>
-                  <span>Add Images</span>
-                  <input type="file" accept="image/*" multiple hidden (change)="onGallerySelect($event)" />
-                </label>
-              </div>
-              @if (uploadingGallery) { <div class="mt-2 text-muted small"><i class="bi bi-arrow-repeat spin"></i> Uploading {{ uploadingCount }} image(s)...</div> }
-            </div>
+          <div class="toggle-row">
+            <div><strong>Active</strong><small>Visible on the public site</small></div>
+            <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" formControlName="isActive" aria-label="Active" /></div>
           </div>
-
-          <div class="col-12">
-            <label class="form-label">Technologies</label>
-            <div class="d-flex gap-2 mb-2"><input class="form-control" #techIn placeholder="Add tech" (keydown.enter)="$event.preventDefault(); addTech(techIn.value); techIn.value=''" /><button type="button" class="btn btn-sm btn-outline-primary" (click)="addTech(techIn.value); techIn.value=''">Add</button></div>
-            <div class="d-flex flex-wrap gap-1">@for (t of techArray.controls; track $index; let i=$index) { <span class="badge bg-primary">{{ t.value }} <button type="button" class="btn-close btn-close-white ms-1" style="font-size:0.5rem" (click)="techArray.removeAt(i)"></button></span> }</div>
+          <div class="side-actions">
+            <button type="button" class="btn-primary-custom w-100" (click)="save()"><i class="bi bi-check-lg"></i> Save project</button>
+            <button type="button" class="btn-outline-custom w-100" (click)="cancel()">Cancel</button>
           </div>
-          <div class="col-12">
-            <label class="form-label">Features</label>
-            @for (f of featArray.controls; track $index; let i=$index) {
-              <div class="d-flex gap-2 mb-2"><input class="form-control form-control-sm" [formControl]="$any(f)" /><button type="button" class="btn btn-sm btn-outline-danger" (click)="featArray.removeAt(i)"><i class="bi bi-x"></i></button></div>
-            }
-            <button type="button" class="btn btn-sm btn-outline-primary" (click)="featArray.push(fb.control(''))"><i class="bi bi-plus"></i> Add Feature</button>
-          </div>
-          <div class="col-12 d-flex gap-2 mt-2">
-            <button type="button" class="btn-primary-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save</button>
-            <button type="button" class="btn-outline-custom" (click)="cancel()">Cancel</button>
-          </div>
-        </div>
-      </form>
-    </div>
+        </section>
+      </aside>
+    </form>
   }
+
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else if (!editing) {
-    <div class="table-responsive"><table class="admin-table"><thead><tr><th>Image</th><th>Title</th><th>Category</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead><tbody>
-      @for (p of projects; track p._id) {
-        <tr>
-          <td>
-            @if (p.thumbnail?.url) { <img [src]="p.thumbnail.url" class="table-thumb" /> }
-            @else { <div class="table-thumb-placeholder"><i class="bi bi-image"></i></div> }
-          </td>
-          <td><strong>{{ p.title }}</strong></td>
-          <td>{{ p.category?.name || '—' }}</td>
-          <td><span class="admin-badge" [ngClass]="p.isActive ? 'active' : 'inactive'">{{ p.isActive ? 'Active' : 'Inactive' }}</span></td>
-          <td>@if (p.isFeatured) { <i class="bi bi-star-fill text-warning"></i> }</td>
-          <td class="d-flex gap-1">
-            <button class="btn btn-sm btn-outline-primary" (click)="openEdit(p)"><i class="bi bi-pencil-fill"></i></button>
-            <button class="btn btn-sm btn-outline-warning" (click)="toggle(p)"><i class="bi" [class.bi-eye-fill]="p.isActive" [class.bi-eye-slash-fill]="!p.isActive"></i></button>
-            <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(p._id!)"><i class="bi bi-trash-fill"></i></button>
-          </td>
-        </tr>
-      }
-    </tbody></table></div>
+    @if (projects.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-folder2-open"></i></div>
+        <h4>No projects yet</h4>
+        <p>Add your first case study to start showcasing your work.</p>
+        <button type="button" class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add project</button>
+      </div>
+    } @else {
+      <div class="toolbar">
+        <div class="search-box">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input class="form-control" type="search" placeholder="Search projects..." [value]="search" (input)="search = $any($event.target).value" aria-label="Search projects" />
+        </div>
+        <span class="toolbar-count">{{ filteredProjects.length }} of {{ projects.length }}</span>
+      </div>
+      <div class="table-wrap">
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead><tr><th>Project</th><th class="d-none d-md-table-cell">Category</th><th>Status</th><th class="d-none d-sm-table-cell">Featured</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              @for (p of filteredProjects; track p._id) {
+                <tr>
+                  <td>
+                    <div class="project-cell">
+                      @if (p.thumbnail?.url) { <img [src]="p.thumbnail.url" class="table-thumb" alt="" loading="lazy" /> }
+                      @else { <div class="table-thumb-placeholder"><i class="bi bi-image"></i></div> }
+                      <div class="project-cell-text">
+                        <strong>{{ p.title }}</strong>
+                        <small class="font-mono">/{{ p.slug }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="cell-muted d-none d-md-table-cell">{{ p.category?.name || '—' }}</td>
+                  <td><span class="admin-badge" [ngClass]="p.isActive ? 'active' : 'inactive'">{{ p.isActive ? 'Active' : 'Hidden' }}</span></td>
+                  <td class="d-none d-sm-table-cell">
+                    @if (p.isFeatured) { <span class="featured-pill"><i class="bi bi-star-fill"></i> Featured</span> } @else { <span class="cell-muted">—</span> }
+                  </td>
+                  <td>
+                    <div class="cell-actions">
+                      <a class="icon-btn" [routerLink]="['/projects', p.slug]" target="_blank" title="Preview" aria-label="Preview project"><i class="bi bi-eye"></i></a>
+                      <button type="button" class="icon-btn" (click)="openEdit(p)" title="Edit" aria-label="Edit project"><i class="bi bi-pencil"></i></button>
+                      <button type="button" class="icon-btn warning" (click)="toggle(p)" [title]="p.isActive ? 'Hide' : 'Show'" [attr.aria-label]="p.isActive ? 'Hide project' : 'Show project'">
+                        <i class="bi" [class.bi-toggle-on]="p.isActive" [class.bi-toggle-off]="!p.isActive"></i>
+                      </button>
+                      <button type="button" class="icon-btn danger" (click)="confirmDel(p._id!)" title="Delete" aria-label="Delete project"><i class="bi bi-trash3"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center cell-muted py-4">No projects match “{{ search }}”.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
   }
 </div>
-<app-confirm-dialog [show]="showDel" title="Delete Project" message="Delete this project permanently?" (confirmed)="doDelete()" (cancelled)="showDel=false" />
+<app-confirm-dialog [show]="showDel" title="Delete project" message="This project will be permanently removed from your portfolio." (confirmed)="doDelete()" (cancelled)="showDel=false" />

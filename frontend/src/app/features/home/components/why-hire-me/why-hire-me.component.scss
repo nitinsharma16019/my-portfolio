@@ -1,46 +1,43 @@
 @import 'variables';
 @import 'mixins';
 
-.reason-card {
-  @include card-glass;
-  @include card-hover;
-  padding: 2rem;
-  height: 100%;
-  position: relative;
+.reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: $radius-xl;
   overflow: hidden;
+  @include responsive(lg) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @include responsive(md) { grid-template-columns: 1fr; }
 }
+
+.reason-card {
+  position: relative;
+  padding: 2rem 1.85rem;
+  background: var(--card-bg);
+  transition: background-color $transition-normal;
+  &::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(500px circle at 0% 0%, rgba(var(--primary-rgb), 0.1), transparent 50%);
+    opacity: 0; transition: opacity $transition-normal; pointer-events: none;
+  }
+  &:hover {
+    background: var(--card-bg-hover);
+    &::after { opacity: 1; }
+    .reason-icon { transform: translateY(-3px); background: var(--gradient-primary); color: #fff; border-color: transparent; }
+  }
+}
+
+.reason-top { @include flex-between; margin-bottom: 1.4rem; }
+.reason-icon { @include icon-tile(48px, 13px); font-size: 1.25rem; transition: all $transition-normal; }
 
 .reason-number {
-  position: absolute;
-  top: 1rem; right: 1.25rem;
-  font-size: 3rem;
-  font-weight: 900;
-  color: rgba($primary, 0.08);
-  line-height: 1;
-  font-family: $font-mono;
+  font-family: $font-display; font-size: 2.25rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border-strong);
 }
 
-.reason-icon {
-  width: 50px; height: 50px;
-  @include flex-center;
-  background: rgba($primary, 0.1);
-  border: 1px solid rgba($primary, 0.2);
-  border-radius: $radius-sm;
-  font-size: 1.25rem;
-  color: $primary-light;
-  margin-bottom: 1.25rem;
-}
-
-.reason-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
-  color: var(--text-primary);
-}
-
-.reason-desc {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin: 0;
-}
+.reason-title { font-size: 1.08rem; font-weight: 700; margin-bottom: 0.55rem; letter-spacing: -0.015em; }
+.reason-desc { font-size: 0.9rem; margin: 0; }

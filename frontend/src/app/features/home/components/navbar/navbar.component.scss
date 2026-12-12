@@ -1,266 +1,234 @@
 @import 'variables';
 @import 'mixins';
 
+:host { display: contents; }
+
 .navbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: $z-navbar;
-  padding: 1rem 0; transition: all $transition-normal;
-  background: transparent;
+  padding: 1.1rem 0;
+  transition: padding $transition-normal;
 
   &.scrolled {
-    background: var(--navbar-bg); backdrop-filter: blur(20px);
-    padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 2px 20px var(--shadow-color);
+    padding: 0.65rem 0;
+    .nav-shell {
+      border-color: var(--border-color);
+      box-shadow: var(--shadow-md);
+      // Blur lives on a pseudo-element: a backdrop-filter on the shell itself
+      // would become the containing block of the fixed mobile drawer.
+      &::before { opacity: 1; }
+    }
   }
+}
 
-  .container { @include flex-between; max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+.nav-shell {
+  @include flex-between;
+  gap: 1rem;
+  height: 64px;
+  padding: 0 0.6rem 0 0.9rem !important;
+  border-radius: $radius-lg;
+  border: 1px solid transparent;
+  position: relative;
+  transition: border-color $transition-normal, box-shadow $transition-normal;
+
+  &::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit;
+    background: var(--navbar-bg);
+    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    opacity: 0;
+    transition: opacity $transition-normal;
+    pointer-events: none;
+  }
 }
 
 .navbar-brand {
-  display: flex; align-items: center; gap: 0.75rem;
+  display: flex; align-items: center; gap: 0.7rem;
   text-decoration: none; color: var(--text-primary);
+  min-width: 0;
+  &:hover { color: var(--text-primary); }
 }
 .brand-icon {
-  width: 40px; height: 40px; @include flex-center;
-  background: $gradient-primary; color: #fff; font-weight: 800;
-  border-radius: 10px; font-size: 1.2rem;
+  width: 38px; height: 38px; @include flex-center; flex-shrink: 0;
+  background: var(--gradient-primary); color: #fff;
+  font-family: $font-display; font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em;
+  border-radius: 11px;
+  box-shadow: 0 6px 18px -6px rgba(var(--primary-rgb), 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
-.brand-text { font-weight: 700; font-size: 1.1rem; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-name { font-family: $font-display; font-weight: 700; font-size: 0.98rem; letter-spacing: -0.015em; white-space: nowrap; }
+.brand-role { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
 
 .nav-links {
-  display: flex; align-items: center; gap: 0.25rem;
+  display: flex; align-items: center; gap: 0.15rem;
+  padding: 0.3rem;
+  border-radius: $radius-pill;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+
   @include responsive(lg) {
-    position: fixed; top: 0; right: -100%; width: 300px; height: 100vh;
-    flex-direction: column; align-items: flex-start; gap: 0;
-    background: var(--card-bg); padding: 5rem 2rem 2rem; z-index: 999;
-    transition: right $transition-normal; border-left: 1px solid var(--border-color);
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(340px, 88vw); height: 100dvh;
+    flex-direction: column; align-items: stretch; gap: 0.25rem;
+    border-radius: 0; border: none; border-left: 1px solid var(--border-color);
+    background: var(--bg-elevated);
+    padding: 5.5rem 1.25rem 1.5rem; z-index: 999;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform $transition-normal, visibility 0s linear 0.3s;
     overflow-y: auto;
-    &.active { right: 0; }
+    box-shadow: var(--shadow-lg);
+    &.active { transform: translateX(0); visibility: visible; transition: transform $transition-normal; }
   }
 }
 
 .nav-link {
-  padding: 0.5rem 1rem; color: var(--text-secondary); font-size: 0.9rem;
-  font-weight: 500; transition: color $transition-fast; text-decoration: none;
-  border-radius: 8px;
-  &:hover { color: var(--text-primary); background: rgba($primary, 0.08); }
+  position: relative;
+  padding: 0.45rem 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.86rem; font-weight: 500;
+  border-radius: $radius-pill;
+  text-decoration: none;
+  transition: color $transition-fast, background-color $transition-fast;
+  &:hover { color: var(--text-primary); }
+  &.active { color: var(--text-primary); background: var(--surface-bg); box-shadow: inset 0 0 0 1px var(--border-color); }
+
   @include responsive(lg) {
-    width: 100%; padding: 0.875rem 1rem; font-size: 1rem;
-    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1rem; font-size: 1rem; border-radius: $radius-sm;
+    &.active { background: rgba(var(--primary-rgb), 0.1); color: var(--primary-light); box-shadow: none; }
   }
 }
 
 .nav-actions {
-  display: flex; align-items: center; gap: 0.75rem;
+  display: flex; align-items: center; gap: 0.6rem;
   @include responsive(lg) { display: none; }
 }
 
 .nav-actions-mobile {
   display: none;
   @include responsive(lg) {
-    display: flex; flex-direction: column; gap: 1rem;
-    width: 100%; margin-top: 1.5rem;
+    display: flex; flex-direction: column; gap: 0.75rem;
+    margin-top: auto; padding-top: 1.5rem;
   }
 }
 
-// ============================================
-// Theme Picker — Desktop Dropdown
-// ============================================
-
-.theme-picker-wrapper {
-  position: relative;
-}
+// ---------- Theme picker ----------
+.theme-picker-wrapper { position: relative; }
 
 .theme-toggle {
-  width: 40px; height: 40px; @include flex-center; border: 1px solid var(--border-color);
-  border-radius: 10px; background: transparent; color: var(--text-primary);
-  cursor: pointer; transition: all $transition-fast; font-size: 1.1rem;
-  &:hover { border-color: var(--primary); color: var(--primary-light); }
+  width: 42px; height: 42px; @include flex-center;
+  border: 1px solid var(--border-color); border-radius: 12px;
+  background: var(--glass-bg); color: var(--text-secondary);
+  cursor: pointer; transition: all $transition-fast; font-size: 1.05rem;
+  &:hover { border-color: rgba(var(--primary-rgb), 0.45); color: var(--primary-light); }
+  &:focus-visible { @include focus-ring; }
 }
 
 .theme-dropdown {
-  position: absolute; top: calc(100% + 12px); right: 0;
-  width: 240px;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
+  position: absolute; top: calc(100% + 10px); right: 0;
+  width: 220px; padding: 0.4rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   border-radius: $radius-md;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: var(--shadow-lg);
   z-index: 1001;
-  overflow: hidden;
-  animation: dropdownFadeIn 0.2s ease;
-
-  // Arrow pointer at the top
-  &::before {
-    content: '';
-    position: absolute; top: -6px; right: 14px;
-    width: 12px; height: 12px;
-    background: var(--card-bg);
-    border-left: 1px solid var(--border-color);
-    border-top: 1px solid var(--border-color);
-    transform: rotate(45deg);
-  }
-}
-
-@keyframes dropdownFadeIn {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  animation: scaleIn 0.18s $ease-out both;
+  transform-origin: top right;
 }
 
 .theme-dropdown-header {
-  padding: 0.75rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding: 0.55rem 0.7rem 0.5rem;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--text-muted);
-  border-bottom: 1px solid var(--border-color);
-  display: flex; align-items: center; gap: 0.5rem;
-  i { font-size: 0.85rem; color: var(--primary-light); }
-}
-
-.theme-dropdown-grid {
-  padding: 0.5rem;
+  display: flex; align-items: center; gap: 0.45rem;
+  i { color: var(--primary-light); }
 }
 
 .theme-option {
-  display: flex; align-items: center; gap: 0.75rem;
-  width: 100%; padding: 0.65rem 0.75rem;
+  display: flex; align-items: center; gap: 0.7rem;
+  width: 100%; padding: 0.55rem 0.7rem;
   background: transparent; border: none;
   color: var(--text-secondary);
-  font-size: 0.875rem; font-weight: 500;
-  cursor: pointer; border-radius: $radius-sm;
-  transition: all $transition-fast;
-  text-align: left;
-
-  &:hover {
-    background: rgba(var(--primary-rgb), 0.08);
-    color: var(--text-primary);
-  }
-
-  &.active {
-    background: rgba(var(--primary-rgb), 0.12);
-    color: var(--primary-light);
-  }
+  font-size: 0.86rem; font-weight: 500;
+  cursor: pointer; border-radius: $radius-xs + 2;
+  transition: all $transition-fast; text-align: left;
+  &:hover { background: var(--surface-bg); color: var(--text-primary); }
+  &.active { color: var(--text-primary); background: rgba(var(--primary-rgb), 0.1); }
 }
 
 .theme-swatch {
-  width: 18px; height: 18px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  transition: transform $transition-fast;
-
-  .theme-option:hover &,
-  .theme-option.active & {
-    transform: scale(1.15);
-  }
-
-  .theme-option.active & {
-    border-color: var(--primary-light);
-    box-shadow: 0 0 8px rgba(var(--primary-rgb), 0.4);
-  }
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 3px var(--border-strong);
 }
+.theme-option.active .theme-swatch { box-shadow: 0 0 0 2px var(--bg-elevated), 0 0 0 3px var(--primary-light); }
+.theme-name { flex: 1; }
+.active-check { color: var(--primary-light); font-size: 1rem; }
 
-.theme-name {
-  flex: 1;
-}
-
-.active-check {
-  color: var(--primary-light);
-  font-size: 0.875rem;
-  margin-left: auto;
-}
-
-// ============================================
-// Theme Grid — Mobile Sidebar
-// ============================================
-
-.theme-grid-mobile {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border-color);
-}
-
+// ---------- Mobile theme grid ----------
+.theme-grid-mobile { padding-top: 1rem; border-top: 1px solid var(--border-color); margin-bottom: 0.5rem; }
 .theme-grid-label {
-  display: block;
-  font-size: 0.75rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 0.75rem;
-  padding-left: 0.25rem;
+  display: block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); margin-bottom: 0.75rem;
 }
-
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .theme-grid-item {
-  display: flex; flex-direction: column; align-items: center; gap: 0.375rem;
-  padding: 0.625rem 0.25rem;
-  background: transparent; border: 1px solid transparent;
-  border-radius: $radius-sm;
-  cursor: pointer; transition: all $transition-fast;
-  color: var(--text-secondary);
-
-  &:hover {
-    border-color: var(--border-color);
-    background: rgba(var(--primary-rgb), 0.06);
-  }
-
-  &.active {
-    border-color: var(--primary-light);
-    background: rgba(var(--primary-rgb), 0.1);
-    color: var(--primary-light);
-
-    .theme-swatch {
-      border-color: var(--primary-light);
-      box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.5);
-      transform: scale(1.1);
-    }
-  }
-
-  .theme-swatch {
-    width: 24px; height: 24px;
-  }
+  display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+  padding: 0.65rem 0.25rem;
+  background: var(--surface-bg); border: 1px solid var(--border-color);
+  border-radius: $radius-sm; cursor: pointer; color: var(--text-secondary);
+  transition: all $transition-fast;
+  &.active { border-color: rgba(var(--primary-rgb), 0.6); color: var(--primary-light); background: rgba(var(--primary-rgb), 0.08); }
+  .theme-swatch { width: 20px; height: 20px; }
 }
+.theme-item-label { font-size: 0.68rem; font-weight: 600; }
 
-.theme-item-label {
-  font-size: 0.65rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.03em;
-}
-
-// ============================================
-// Existing — Hire Button, Mobile Toggle, Overlay
-// ============================================
-
-.btn-hire {
-  @include btn-primary; padding: 0.625rem 1.5rem; font-size: 0.9rem;
-  @include responsive(lg) { width: 100%; justify-content: center; }
-}
+// ---------- CTA + mobile toggle ----------
+.btn-hire { @include btn-primary; height: 42px; padding: 0 1.1rem; font-size: 0.86rem; border-radius: 12px; }
 
 .mobile-toggle {
-  display: none; background: none; border: none; cursor: pointer; padding: 0.5rem; z-index: 1001;
-  @include responsive(lg) { display: block; }
+  width: 44px; height: 44px;
+  align-items: center; justify-content: center;
+  background: var(--glass-bg); border: 1px solid var(--border-color); border-radius: 12px;
+  cursor: pointer; z-index: 1001; flex-shrink: 0;
+  display: none;
+  @include responsive(lg) { display: flex; }
+  &:focus-visible { @include focus-ring; }
 }
 
 .hamburger {
-  display: flex; flex-direction: column; gap: 5px; width: 24px;
+  display: flex; flex-direction: column; gap: 5px; width: 20px;
   span {
-    display: block; height: 2px; background: var(--text-primary);
-    transition: all $transition-fast; border-radius: 2px;
-    &:nth-child(1) { width: 24px; }
-    &:nth-child(2) { width: 18px; }
-    &:nth-child(3) { width: 24px; }
+    display: block; height: 2px; background: var(--text-primary); border-radius: 2px;
+    transition: transform $transition-fast, opacity $transition-fast, width $transition-fast;
+    &:nth-child(1) { width: 20px; }
+    &:nth-child(2) { width: 14px; }
+    &:nth-child(3) { width: 20px; }
   }
   &.open span {
-    &:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    &:nth-child(1) { transform: translateY(7px) rotate(45deg); }
     &:nth-child(2) { opacity: 0; }
-    &:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+    &:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
   }
 }
 
 .mobile-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 998;
+  display: none; position: fixed; inset: 0; z-index: 998;
+  background: var(--modal-overlay); backdrop-filter: blur(4px);
+  animation: fadeIn 0.2s ease both;
   @include responsive(lg) { display: block; }
+}
+
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--gradient-primary);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@include responsive(sm) {
+  .brand-role { display: none; }
+  .nav-shell { height: 58px; }
 }

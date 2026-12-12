@@ -1,61 +1,99 @@
 <div class="admin-page">
-  <h2 class="page-title">Inquiries</h2>
-  <p class="page-subtitle">Manage incoming project inquiries.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inquiries</h1>
+      <p class="page-subtitle">Manage incoming project inquiries and track their progress.</p>
+    </div>
+    <button type="button" class="btn-outline-custom btn-sm-custom" (click)="load()" [disabled]="loading">
+      <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i> Refresh
+    </button>
+  </div>
 
-  <div class="d-flex gap-2 my-3 flex-wrap">
+  <div class="filter-bar" role="tablist" aria-label="Filter by status">
     @for (s of statuses; track s.value) {
-      <button class="btn btn-sm" [class.btn-primary]="filterStatus === s.value" [class.btn-outline-secondary]="filterStatus !== s.value" (click)="filterStatus = s.value; load()">{{ s.label }}</button>
+      <button type="button" class="chip" role="tab" [class.active]="filterStatus === s.value" [attr.aria-selected]="filterStatus === s.value"
+        (click)="setFilter(s.value)">
+        @if (s.value !== 'all') { <span class="status-dot" [ngClass]="s.value" aria-hidden="true"></span> }
+        {{ s.label }}
+        @if (filterStatus === s.value && !loading) { <span class="chip-count">{{ total }}</span> }
+      </button>
     }
   </div>
 
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else {
     @if (inquiries.length === 0) {
-      <p class="text-muted text-center py-4">No inquiries found.</p>
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+        <h4>No inquiries found</h4>
+        <p>{{ filterStatus === 'all' ? 'New messages from your contact form will appear here.' : 'Nothing with this status right now.' }}</p>
+      </div>
     } @else {
-      @for (inq of inquiries; track inq._id) {
-        <div class="admin-card mb-3">
-          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-            <div style="flex:1; min-width:200px;">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <strong>{{ inq.name }}</strong>
-                <span class="admin-badge" [ngClass]="inq.status">{{ inq.status }}</span>
+      <div class="inquiry-list">
+        @for (inq of inquiries; track inq._id) {
+          <article class="inquiry-card" [class.expanded]="selectedId === inq._id" [class.is-new]="inq.status === 'new'">
+            <div class="inquiry-main">
+              <span class="inq-avatar" aria-hidden="true">{{ initials(inq.name) }}</span>
+              <div class="inq-body">
+                <div class="inq-head">
+                  <strong class="inq-name">{{ inq.name }}</strong>
+                  <span class="admin-badge" [ngClass]="inq.status">{{ statusLabel(inq.status) }}</span>
+                  <span class="inq-date"><i class="bi bi-clock"></i> {{ formatDate(inq.createdAt) }}</span>
+                </div>
+                <a class="inq-email" [href]="'mailto:' + inq.email">{{ inq.email }}</a>
+                @if (inq.projectType || inq.budgetRange) {
+                  <div class="inq-tags">
+                    @if (inq.projectType) { <span class="meta-tag"><i class="bi bi-folder2"></i> {{ inq.projectType }}</span> }
+                    @if (inq.budgetRange) { <span class="meta-tag"><i class="bi bi-wallet2"></i> {{ inq.budgetRange }}</span> }
+                  </div>
+                }
+                <p class="inq-message">{{ inq.message }}</p>
+                @if (inq.adminNotes && selectedId !== inq._id) {
+                  <p class="inq-notes"><i class="bi bi-sticky"></i> {{ inq.adminNotes }}</p>
+                }
               </div>
-              <p class="text-muted mb-1" style="font-size:0.85rem;">{{ inq.email }} · {{ formatDate(inq.createdAt) }}</p>
-              @if (inq.projectType) { <p class="mb-1" style="font-size:0.85rem;"><strong>Project:</strong> {{ inq.projectType }} @if (inq.budgetRange) { · <strong>Budget:</strong> {{ inq.budgetRange }} }</p> }
-              <p class="mb-0" style="font-size:0.9rem;">{{ inq.message }}</p>
-              @if (selectedId === inq._id) {
-                <div class="mt-2 p-2 rounded" style="background:var(--bg-primary);">
-                  <label class="form-label" style="font-size:0.8rem;">Update Status</label>
-                  <select class="form-select form-select-sm mb-2" [(ngModel)]="newStatus">
-                    <option value="new">New</option><option value="contacted">Contacted</option>
-                    <option value="in_progress">In Progress</option><option value="completed">Completed</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                  <label class="form-label" style="font-size:0.8rem;">Admin Notes</label>
-                  <textarea class="form-control form-control-sm mb-2" [(ngModel)]="adminNotes" rows="2"></textarea>
-                  <div class="d-flex gap-2">
-                    <button class="btn btn-sm btn-primary" (click)="updateStatus(inq._id!)">Save</button>
-                    <button class="btn btn-sm btn-outline-secondary" (click)="selectedId=null">Cancel</button>
+              <div class="inq-actions">
+                <a class="icon-btn success" [href]="replyLink(inq)" title="Reply by email" aria-label="Reply by email"><i class="bi bi-reply"></i></a>
+                <button type="button" class="icon-btn" (click)="toggleDetail(inq)" title="Update status" aria-label="Update status"
+                  [attr.aria-expanded]="selectedId === inq._id"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn danger" (click)="confirmDel(inq._id!)" title="Delete" aria-label="Delete inquiry"><i class="bi bi-trash3"></i></button>
+              </div>
+            </div>
+
+            @if (selectedId === inq._id) {
+              <div class="inq-editor">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label" [for]="'status-' + inq._id">Status</label>
+                    <select class="form-select" [id]="'status-' + inq._id" [(ngModel)]="newStatus">
+                      <option value="new">New</option><option value="contacted">Contacted</option>
+                      <option value="in_progress">In Progress</option><option value="completed">Completed</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label" [for]="'notes-' + inq._id">Admin notes</label>
+                    <textarea class="form-control" [id]="'notes-' + inq._id" [(ngModel)]="adminNotes" rows="2" placeholder="Private notes — not visible to the client"></textarea>
                   </div>
                 </div>
-              }
-            </div>
-            <div class="d-flex gap-1">
-              <button class="btn btn-sm btn-outline-primary" (click)="toggleDetail(inq)" title="Edit status"><i class="bi bi-pencil-fill"></i></button>
-              <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(inq._id!)" title="Delete"><i class="bi bi-trash-fill"></i></button>
-            </div>
-          </div>
-        </div>
-      }
+                <div class="d-flex gap-2 mt-3">
+                  <button type="button" class="btn-primary-custom btn-sm-custom" (click)="updateStatus(inq._id!)"><i class="bi bi-check-lg"></i> Save</button>
+                  <button type="button" class="btn-ghost btn-sm-custom" (click)="selectedId=null">Cancel</button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+
       @if (totalPages > 1) {
-        <div class="d-flex justify-content-center gap-2 mt-3">
-          <button class="btn btn-sm btn-outline-secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Prev</button>
-          <span class="align-self-center" style="font-size:0.85rem;">Page {{ page }} of {{ totalPages }}</span>
-          <button class="btn btn-sm btn-outline-secondary" [disabled]="page >= totalPages" (click)="page = page + 1; load()">Next</button>
+        <div class="pagination-bar">
+          <button type="button" class="icon-btn" [disabled]="page <= 1" (click)="goToPage(page - 1)" aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+          <span>Page <strong>{{ page }}</strong> of {{ totalPages }}</span>
+          <button type="button" class="icon-btn" [disabled]="page >= totalPages" (click)="goToPage(page + 1)" aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
         </div>
       }
     }
   }
 </div>
-<app-confirm-dialog [show]="showDel" title="Delete Inquiry" message="Delete this inquiry permanently?" (confirmed)="doDelete()" (cancelled)="showDel=false" />
+<app-confirm-dialog [show]="showDel" title="Delete inquiry" message="This inquiry will be permanently deleted." (confirmed)="doDelete()" (cancelled)="showDel=false" />

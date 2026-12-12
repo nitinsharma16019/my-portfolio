@@ -1,23 +1,42 @@
-<aside class="sidebar" [class.open]="isOpen">
+<aside class="sidebar" [class.open]="isOpen" [class.collapsed]="collapsed" aria-label="Admin navigation">
   <div class="sidebar-header">
-    <div class="sidebar-brand">
-      <span class="brand-icon">N</span>
-      <span class="brand-text">Admin Panel</span>
-    </div>
-    <button class="sidebar-close d-lg-none" (click)="close.emit()"><i class="bi bi-x-lg"></i></button>
+    <a routerLink="/admin/dashboard" class="sidebar-brand" (click)="close.emit()">
+      <span class="brand-icon" aria-hidden="true">{{ brandInitial }}</span>
+      <span class="brand-text">
+        <strong>Portfolio</strong>
+        <small>Admin Console</small>
+      </span>
+    </a>
+    <button type="button" class="sidebar-close d-lg-none" (click)="close.emit()" aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
   </div>
+
   <nav class="sidebar-nav">
-    @for (item of menuItems; track item.route) {
-      <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact: item.exact || false}" class="sidebar-link" (click)="close.emit()">
-        <i [class]="item.icon"></i>
-        <span>{{ item.label }}</span>
-        @if (item.badge) { <span class="sidebar-badge">{{ item.badge }}</span> }
-      </a>
+    @for (group of groups; track group.label) {
+      <div class="nav-group">
+        <span class="nav-group-label">{{ group.label }}</span>
+        @for (item of group.items; track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{exact: item.exact || false}"
+            class="sidebar-link" (click)="close.emit()" [attr.title]="collapsed ? item.label : null">
+            <i [class]="item.icon" aria-hidden="true"></i>
+            <span class="link-label">{{ item.label }}</span>
+            @if (item.badge) { <span class="sidebar-badge">{{ item.badge }}</span> }
+          </a>
+        }
+      </div>
     }
   </nav>
+
   <div class="sidebar-footer">
-    <button class="sidebar-link logout" (click)="logout()">
-      <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+    <a href="/" target="_blank" rel="noopener" class="sidebar-link" [attr.title]="collapsed ? 'View live site' : null">
+      <i class="bi bi-globe2" aria-hidden="true"></i><span class="link-label">View live site</span>
+      <i class="bi bi-arrow-up-right ext" aria-hidden="true"></i>
+    </a>
+    <button type="button" class="sidebar-link logout" (click)="logout()" [attr.title]="collapsed ? 'Logout' : null">
+      <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span class="link-label">Logout</span>
+    </button>
+    <button type="button" class="collapse-btn d-none d-lg-flex" (click)="toggleCollapse.emit()"
+      [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+      <i class="bi" [class.bi-chevron-double-left]="!collapsed" [class.bi-chevron-double-right]="collapsed"></i>
     </button>
   </div>
 </aside>

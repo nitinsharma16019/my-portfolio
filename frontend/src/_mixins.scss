@@ -1,5 +1,5 @@
 // ============================================
-// SCSS Mixins
+// SCSS Mixins — reusable design-system building blocks
 // ============================================
 
 @mixin flex-center {
@@ -14,30 +14,40 @@
   justify-content: space-between;
 }
 
+@mixin focus-ring {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+// Base surface used by every card in the app
 @mixin card-glass {
+  position: relative;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: $radius-md;
-  backdrop-filter: blur(10px);
+  border-radius: $radius-lg;
+  box-shadow: var(--shadow-sm);
 }
 
 @mixin card-hover {
-  transition: transform $transition-normal, box-shadow $transition-normal, border-color $transition-normal;
+  transition: transform $transition-normal, box-shadow $transition-normal,
+    border-color $transition-normal, background-color $transition-normal;
   &:hover {
     transform: translateY(-4px);
-    box-shadow: $shadow-lg;
-    border-color: rgba($primary, 0.4);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(var(--primary-rgb), 0.35);
+    background-color: var(--card-bg-hover);
   }
 }
 
 @mixin gradient-text {
-  background: $gradient-primary;
+  background: var(--gradient-primary);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-@mixin gradient-border {
+// 1px gradient border drawn with a mask (keeps background intact)
+@mixin gradient-border($opacity: 1) {
   position: relative;
   &::before {
     content: '';
@@ -46,11 +56,25 @@
     border-radius: inherit;
     padding: 1px;
     background: $gradient-card-border;
+    opacity: $opacity;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     pointer-events: none;
+    transition: opacity $transition-normal;
   }
+}
+
+// Icon tile used across sections and admin
+@mixin icon-tile($size: 48px, $radius: $radius-sm) {
+  width: $size;
+  height: $size;
+  flex-shrink: 0;
+  @include flex-center;
+  border-radius: $radius;
+  background: rgba(var(--primary-rgb), 0.1);
+  border: 1px solid rgba(var(--primary-rgb), 0.18);
+  color: var(--primary-light);
 }
 
 @mixin section-padding {
@@ -61,79 +85,117 @@
 }
 
 @mixin section-title {
-  font-size: 2.5rem;
+  font-family: $font-display;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
   font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   margin-bottom: 1rem;
   color: var(--text-primary);
-  @media (max-width: 768px) {
-    font-size: 1.75rem;
-  }
 }
 
 @mixin section-subtitle {
-  font-size: 1.125rem;
+  font-size: $fs-md;
   color: var(--text-secondary);
-  max-width: 600px;
+  max-width: 620px;
   line-height: 1.7;
 }
 
-@mixin btn-primary {
+@mixin btn-base {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background: $gradient-primary;
-  color: #fff;
-  border: none;
+  height: 48px;
+  padding: 0 1.5rem;
   border-radius: $radius-sm;
+  font-family: $font-primary;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition: all $transition-normal;
   text-decoration: none;
-  &:hover {
-    box-shadow: $shadow-glow;
+  user-select: none;
+  transition: transform $transition-fast, box-shadow $transition-normal,
+    background-color $transition-fast, border-color $transition-fast, color $transition-fast;
+  i { font-size: 1.05em; transition: transform $transition-fast; }
+  &:focus-visible { @include focus-ring; }
+  &:disabled, &.disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+}
+
+@mixin btn-primary {
+  @include btn-base;
+  background: var(--gradient-primary);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: var(--on-primary);
+  border: none;
+  box-shadow: 0 8px 24px -10px rgba(var(--primary-rgb), 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  &:hover:not(:disabled) {
+    color: var(--on-primary);
+    background-position: 100% 50%;
     transform: translateY(-2px);
-    color: #fff;
+    box-shadow: 0 14px 34px -10px rgba(var(--primary-rgb), 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    i.bi-arrow-right, i.bi-arrow-up-right { transform: translateX(3px); }
   }
+  &:active:not(:disabled) { transform: translateY(0); }
 }
 
 @mixin btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background: transparent;
+  @include btn-base;
+  background: var(--glass-bg);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: $radius-sm;
-  font-weight: 600;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all $transition-normal;
-  text-decoration: none;
-  &:hover {
-    border-color: $primary;
-    color: $primary-light;
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(8px);
+  &:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: rgba(var(--primary-rgb), 0.55);
+    background: rgba(var(--primary-rgb), 0.08);
     transform: translateY(-2px);
   }
+  &:active:not(:disabled) { transform: translateY(0); }
 }
 
 @mixin tech-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background: rgba($primary, 0.1);
-  color: $primary-light;
-  border: 1px solid rgba($primary, 0.2);
-  border-radius: 20px;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  background: rgba(var(--primary-rgb), 0.08);
+  color: var(--primary-light);
+  border: 1px solid rgba(var(--primary-rgb), 0.16);
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
   font-weight: 500;
   font-family: $font-mono;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+
+@mixin eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: $radius-pill;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-light);
+  background: rgba(var(--primary-rgb), 0.08);
+  border: 1px solid rgba(var(--primary-rgb), 0.18);
 }
 
 @mixin responsive($breakpoint) {
   @if $breakpoint == sm { @media (max-width: 576px) { @content; } }
   @if $breakpoint == md { @media (max-width: 768px) { @content; } }
-  @if $breakpoint == lg { @media (max-width: 992px) { @content; } }
+  @if $breakpoint == lg { @media (max-width: 991.98px) { @content; } }
   @if $breakpoint == xl { @media (max-width: 1200px) { @content; } }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) { @content; }
 }

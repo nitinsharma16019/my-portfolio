@@ -1,48 +1,77 @@
 <div class="login-page">
-  <div class="login-card">
-    <div class="login-header">
-      <div class="login-logo">
-        <span class="brand-icon">N</span>
+  <div class="login-bg" aria-hidden="true">
+    <div class="bg-grid grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="login-shell">
+    <aside class="login-aside" aria-hidden="true">
+      <div class="aside-brand"><span class="brand-icon">N</span> Portfolio Admin</div>
+      <div class="aside-copy">
+        <h2>Manage your portfolio <span class="gradient-text">in one place.</span></h2>
+        <p>Update projects, services, skills and experience, and keep track of every client inquiry.</p>
+        <ul>
+          <li><i class="bi bi-check2-circle"></i> Content changes go live instantly</li>
+          <li><i class="bi bi-check2-circle"></i> Inquiry pipeline with status tracking</li>
+          <li><i class="bi bi-check2-circle"></i> Media uploads for projects and profile</li>
+        </ul>
       </div>
-      <h2>Admin Dashboard</h2>
-      <p>Sign in to manage your portfolio</p>
+      <small>&copy; {{ year }} Portfolio CMS</small>
+    </aside>
+
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo"><span class="brand-icon">N</span></div>
+        <h1>Welcome back</h1>
+        <p>Sign in to manage your portfolio</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="login-email">Email</label>
+          <div class="field" [class.invalid]="f['email'].touched && f['email'].invalid">
+            <i class="bi bi-envelope field-icon" aria-hidden="true"></i>
+            <input id="login-email" type="email" class="form-control" formControlName="email" placeholder="you@example.com"
+              [class.is-invalid]="f['email'].touched && f['email'].invalid" autocomplete="email" />
+          </div>
+          @if (f['email'].touched && f['email'].errors?.['required']) {
+            <div class="invalid-feedback d-block">Email is required</div>
+          }
+          @if (f['email'].touched && f['email'].errors?.['email']) {
+            <div class="invalid-feedback d-block">Please enter a valid email</div>
+          }
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="field" [class.invalid]="f['password'].touched && f['password'].invalid">
+            <i class="bi bi-lock field-icon" aria-hidden="true"></i>
+            <input id="login-password" [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+              placeholder="••••••••" [class.is-invalid]="f['password'].touched && f['password'].invalid" autocomplete="current-password" />
+            <button type="button" class="toggle-password" (click)="showPassword = !showPassword"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+              <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+            </button>
+          </div>
+          @if (f['password'].touched && f['password'].errors?.['required']) {
+            <div class="invalid-feedback d-block">Password is required</div>
+          }
+          @if (f['password'].touched && f['password'].errors?.['minlength']) {
+            <div class="invalid-feedback d-block">Password must be at least 6 characters</div>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary-custom btn-lg-custom w-100" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm"></span> Signing in...
+          } @else {
+            Sign in <i class="bi bi-arrow-right"></i>
+          }
+        </button>
+      </form>
+
+      <a href="/" class="back-site"><i class="bi bi-arrow-left"></i> Back to website</a>
     </div>
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-      <div class="mb-3">
-        <label class="form-label" for="login-email">Email</label>
-        <div class="input-group">
-          <span class="input-icon"><i class="bi bi-envelope-fill"></i></span>
-          <input id="login-email" type="email" class="form-control" formControlName="email" placeholder="admin@nitinsharma.dev"
-            [class.is-invalid]="f['email'].touched && f['email'].invalid" autocomplete="email" />
-        </div>
-        @if (f['email'].touched && f['email'].errors?.['required']) {
-          <div class="invalid-feedback d-block">Email is required</div>
-        }
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label" for="login-password">Password</label>
-        <div class="input-group">
-          <span class="input-icon"><i class="bi bi-lock-fill"></i></span>
-          <input id="login-password" [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
-            placeholder="••••••••" [class.is-invalid]="f['password'].touched && f['password'].invalid" autocomplete="current-password" />
-          <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
-            <i class="bi" [class.bi-eye-fill]="!showPassword" [class.bi-eye-slash-fill]="showPassword"></i>
-          </button>
-        </div>
-        @if (f['password'].touched && f['password'].errors?.['required']) {
-          <div class="invalid-feedback d-block">Password is required</div>
-        }
-      </div>
-
-      <button type="submit" class="btn-login" [disabled]="loading">
-        @if (loading) {
-          <span class="spinner-border spinner-border-sm me-2"></span> Signing in...
-        } @else {
-          <i class="bi bi-box-arrow-in-right"></i> Sign In
-        }
-      </button>
-    </form>
   </div>
 </div>

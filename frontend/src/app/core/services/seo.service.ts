@@ -36,9 +36,9 @@ export class SeoService {
     );
   }
 
-  setProjectPage(title: string, description: string): void {
+  setProjectPage(title: string, description: string, image?: string): void {
     this.updateTitle(title);
     this.updateMeta(description);
-    this.updateOgTags(title, description);
+    this.updateOgTags(title, description, typeof location !== 'undefined' ? location.href : undefined, image);
   }
 }

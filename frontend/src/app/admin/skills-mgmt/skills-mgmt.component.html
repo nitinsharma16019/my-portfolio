@@ -1,51 +1,89 @@
 <div class="admin-page">
-  <div class="page-header"><div><h2 class="page-title">Skills</h2><p class="page-subtitle">Manage skill categories.</p></div>
-    @if (!editing) { <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Category</button> }
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ editing ? (editingId ? 'Edit skill category' : 'New skill category') : 'Skills' }}</h1>
+      <p class="page-subtitle">Group your technical skills into categories.</p>
+    </div>
+    @if (!editing) {
+      <button type="button" class="btn-primary-custom btn-sm-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add category</button>
+    } @else {
+      <button type="button" class="btn-ghost btn-sm-custom" (click)="cancel()"><i class="bi bi-arrow-left"></i> Back to list</button>
+    }
   </div>
+
   @if (editing) {
-    <div class="admin-card">
-      <h5>{{ editingId ? 'Edit' : 'Create' }} Skill Category</h5>
+    <div class="admin-card editor-card">
       <form [formGroup]="form" novalidate>
         <div class="row g-3">
-          <div class="col-md-6"><label class="form-label">Category Name *</label><input class="form-control" formControlName="name" /></div>
-          <div class="col-md-6"><label class="form-label">Icon</label><input class="form-control" formControlName="icon" /></div>
+          <div class="col-md-6">
+            <label class="form-label" for="sk-name">Category name *</label>
+            <input id="sk-name" class="form-control" formControlName="name" placeholder="e.g. Frontend"
+              [class.is-invalid]="form.get('name')?.touched && form.get('name')?.invalid" />
+            @if (form.get('name')?.touched && form.get('name')?.invalid) { <div class="invalid-feedback">Name is required</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="sk-icon">Icon class</label>
+            <div class="icon-input">
+              <span class="icon-preview" aria-hidden="true"><i class="bi" [ngClass]="form.get('icon')?.value || 'bi bi-question'"></i></span>
+              <input id="sk-icon" class="form-control" formControlName="icon" placeholder="bi bi-code-slash" />
+            </div>
+          </div>
           <div class="col-12">
-            <label class="form-label">Skills</label>
+            <label class="form-label" for="sk-skill">Skills</label>
             <div class="tech-input-row">
-              <input class="form-control" #skillInput placeholder="Add skill and press Enter" (keydown.enter)="$event.preventDefault(); addSkill(skillInput.value); skillInput.value=''" />
-              <button type="button" class="btn btn-sm btn-outline-primary" (click)="addSkill(skillInput.value); skillInput.value=''">Add</button>
+              <input id="sk-skill" class="form-control" #skillInput placeholder="Add a skill and press Enter"
+                (keydown.enter)="$event.preventDefault(); addSkill(skillInput.value); skillInput.value=''" />
+              <button type="button" class="btn btn-outline-primary" (click)="addSkill(skillInput.value); skillInput.value=''">Add</button>
             </div>
             <div class="tech-tags">
               @for (s of skillsArray.controls; track $index; let i = $index) {
-                <span class="tech-tag">{{ s.get('name')?.value }} <button type="button" (click)="removeSkill(i)">&times;</button></span>
+                <span class="tech-tag">{{ s.get('name')?.value }} <button type="button" (click)="removeSkill(i)" [attr.aria-label]="'Remove ' + s.get('name')?.value">&times;</button></span>
               }
+              @if (!skillsArray.length) { <span class="form-hint m-0">No skills added yet.</span> }
             </div>
           </div>
-          <div class="col-12 d-flex gap-2">
-            <button type="button" class="btn-primary-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save</button>
-            <button type="button" class="btn-outline-custom" (click)="cancel()">Cancel</button>
-          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-primary-custom btn-sm-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save category</button>
+          <button type="button" class="btn-outline-custom btn-sm-custom" (click)="cancel()">Cancel</button>
         </div>
       </form>
     </div>
   }
+
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else if (!editing) {
-    <div class="row g-4">
-      @for (cat of categories; track cat._id) {
-        <div class="col-md-6">
-          <div class="item-card">
-            <div class="item-header"><h5 class="m-0"><i [class]="cat.icon" class="me-2"></i>{{ cat.name }}</h5>
+    @if (categories.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-cpu"></i></div>
+        <h4>No skill categories yet</h4>
+        <p>Create categories like Frontend, Backend or DevOps and add your skills to them.</p>
+        <button type="button" class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add category</button>
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (cat of categories; track cat._id) {
+          <div class="col-md-6 col-xl-4">
+            <div class="item-card">
+              <div class="item-header">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                  <div class="item-icon"><i class="bi" [ngClass]="cat.icon || 'bi bi-code-slash'"></i></div>
+                  <div class="min-w-0">
+                    <h5 class="m-0 text-truncate">{{ cat.name }}</h5>
+                    <small class="text-muted">{{ cat.skills?.length || 0 }} skills</small>
+                  </div>
+                </div>
+              </div>
+              <div class="tech-tags mb-3">@for (s of cat.skills; track s.name) { <span class="tech-badge">{{ s.name }}</span> }</div>
               <div class="item-actions">
-                <button class="btn btn-sm btn-outline-primary" (click)="openEdit(cat)"><i class="bi bi-pencil-fill"></i></button>
-                <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(cat._id!)"><i class="bi bi-trash-fill"></i></button>
+                <button type="button" class="icon-btn" (click)="openEdit(cat)" title="Edit" aria-label="Edit category"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn danger ms-auto" (click)="confirmDel(cat._id!)" title="Delete" aria-label="Delete category"><i class="bi bi-trash3"></i></button>
               </div>
             </div>
-            <div class="tech-tags mt-2">@for (s of cat.skills; track s.name) { <span class="tech-badge">{{ s.name }}</span> }</div>
           </div>
-        </div>
-      }
-    </div>
+        }
+      </div>
+    }
   }
 </div>
-<app-confirm-dialog [show]="showDel" title="Delete Category" message="Delete this skill category?" (confirmed)="doDelete()" (cancelled)="showDel=false" />
+<app-confirm-dialog [show]="showDel" title="Delete category" message="Delete this skill category and all its skills?" (confirmed)="doDelete()" (cancelled)="showDel=false" />

@@ -1,0 +1,38 @@
+@if (testimonials.length) {
+  <section class="section" id="testimonials" aria-labelledby="testimonials-title">
+    <div class="container">
+      <div class="section-header" appScrollAnimate>
+        <span class="eyebrow"><i class="bi bi-chat-quote"></i> Testimonials</span>
+        <h2 class="section-title" id="testimonials-title">What clients <span class="gradient-text">say</span></h2>
+        <p class="section-subtitle">Feedback from the people and teams I've built products with.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        @for (t of testimonials; track t._id; let i = $index) {
+          <figure class="testimonial-card" [appScrollAnimate]="(i % 3) * 80">
+            <div class="quote-mark" aria-hidden="true"><i class="bi bi-quote"></i></div>
+            @if (t.rating) {
+              <div class="rating" [attr.aria-label]="t.rating + ' out of 5 stars'">
+                @for (s of stars; track s) {
+                  <i class="bi" [class.bi-star-fill]="s <= t.rating" [class.bi-star]="s > t.rating" aria-hidden="true"></i>
+                }
+              </div>
+            }
+            <blockquote>{{ t.content }}</blockquote>
+            <figcaption>
+              @if (t.clientImage?.url) {
+                <img [src]="t.clientImage.url" [alt]="t.clientName" class="avatar" loading="lazy" width="44" height="44" />
+              } @else {
+                <span class="avatar avatar-fallback" aria-hidden="true">{{ initials(t.clientName) }}</span>
+              }
+              <span>
+                <strong>{{ t.clientName }}</strong>
+                @if (t.clientTitle) { <small>{{ t.clientTitle }}</small> }
+              </span>
+            </figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+  </section>
+}

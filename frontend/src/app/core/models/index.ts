@@ -230,6 +230,8 @@ export interface DashboardStats {
     archived: number;
   };
   recentInquiries: Inquiry[];
+  /** Inquiries per month (oldest first), e.g. { month: '2026-07', count: 3 } */
+  inquiryTrend?: { month: string; count: number }[];
 }
 
 // ============================================

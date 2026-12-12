@@ -1,37 +1,51 @@
 <footer class="footer">
   <div class="container">
-    <div class="row g-4 align-items-center">
-      <div class="col-md-4">
-        <div class="footer-brand">
-          <span class="brand-icon">N</span>
-          <div>
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <a class="footer-brand" href="#home" (click)="scrollTo('#home', $event)">
+          <span class="brand-icon" aria-hidden="true">{{ initials }}</span>
+          <span>
             <strong>{{ profile?.name || 'Nitin Sharma' }}</strong>
-            <span>Fullstack Developer & Software Consultant</span>
-          </div>
-        </div>
+            <small>{{ profile?.title || 'Fullstack Developer & Software Consultant' }}</small>
+          </span>
+        </a>
+        @if (profile?.shortIntro) { <p class="footer-intro">{{ profile!.shortIntro }}</p> }
       </div>
-      <div class="col-md-4 text-center">
-        <div class="footer-links">
-          <a href="#home" (click)="scrollTo('#home', $event)">Home</a>
-          <a href="#services" (click)="scrollTo('#services', $event)">Services</a>
-          <a href="#projects" (click)="scrollTo('#projects', $event)">Projects</a>
-          <a href="#contact" (click)="scrollTo('#contact', $event)">Contact</a>
-        </div>
-      </div>
-      <div class="col-md-4 text-md-end">
-        @if (profile?.socialLinks?.length) {
-          <div class="footer-socials">
-            @for (link of profile!.socialLinks; track link.platform) {
-              @if (link.url) {
-                <a [href]="link.url" target="_blank" rel="noopener" [attr.aria-label]="link.platform"><i [class]="link.icon"></i></a>
-              }
-            }
-          </div>
-        }
+
+      <nav class="footer-col" aria-label="Footer">
+        <h4>Navigate</h4>
+        <ul>
+          @for (link of links; track link.href) {
+            <li><a [href]="link.href" (click)="scrollTo(link.href, $event)">{{ link.label }}</a></li>
+          }
+        </ul>
+      </nav>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          @if (profile?.email) { <li><a [href]="'mailto:' + profile!.email">{{ profile!.email }}</a></li> }
+          @if (profile?.phone) { <li><a [href]="'tel:' + profile!.phone">{{ profile!.phone }}</a></li> }
+          @if (profile?.location) { <li><span>{{ profile!.location }}</span></li> }
+          @if (profile?.resumeFile?.url) { <li><a [href]="profile!.resumeFile.url" target="_blank" rel="noopener">Download resume</a></li> }
+        </ul>
       </div>
     </div>
+
     <div class="footer-bottom">
       <p>&copy; {{ currentYear }} {{ profile?.name || 'Nitin Sharma' }}. All rights reserved.</p>
+      @if (profile?.socialLinks?.length) {
+        <div class="footer-socials">
+          @for (link of profile!.socialLinks; track link.platform) {
+            @if (link.url) {
+              <a [href]="link.url" target="_blank" rel="noopener" [attr.aria-label]="link.platform" [title]="link.platform"><i class="bi" [ngClass]="link.icon"></i></a>
+            }
+          }
+        </div>
+      }
+      <button type="button" class="back-to-top" (click)="scrollTo('#home', $event)" aria-label="Back to top">
+        <i class="bi bi-arrow-up"></i>
+      </button>
     </div>
   </div>
 </footer>

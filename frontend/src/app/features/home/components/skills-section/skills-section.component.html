@@ -1,25 +1,37 @@
-<section class="section-alt" id="skills">
+<section class="section-alt" id="skills" aria-labelledby="skills-title">
   <div class="container">
-    <div class="text-center mb-5" appScrollAnimate>
-      <h2 class="section-title">Technical <span class="gradient-text">Skills</span></h2>
-      <p class="section-subtitle mx-auto">A comprehensive toolkit built through years of real-world project experience.</p>
+    <div class="section-header" appScrollAnimate>
+      <span class="eyebrow"><i class="bi bi-cpu"></i> Toolkit</span>
+      <h2 class="section-title" id="skills-title">Technical <span class="gradient-text">Skills</span></h2>
+      <p class="section-subtitle">A comprehensive toolkit built through years of real-world project experience.</p>
     </div>
-    <div class="row g-4">
-      @for (cat of skills; track cat._id; let i = $index) {
-        <div class="col-md-6 col-lg-4" appScrollAnimate>
-          <div class="skill-card">
-            <div class="skill-header">
-              <div class="skill-icon"><i [class]="cat.icon"></i></div>
-              <h4>{{ cat.name }}</h4>
-            </div>
-            <div class="skill-items">
+
+    @if (loading) {
+      <div class="row g-4">
+        @for (i of [1,2,3]; track i) { <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card"></div></div> }
+      </div>
+    } @else {
+      <div class="skills-grid">
+        @for (cat of skills; track cat._id; let i = $index) {
+          <article class="skill-card" [appScrollAnimate]="(i % 3) * 80">
+            <header class="skill-header">
+              <div class="skill-icon" aria-hidden="true"><i class="bi" [ngClass]="cat.icon || 'bi bi-code-slash'"></i></div>
+              <div>
+                <h3>{{ cat.name }}</h3>
+                <span class="skill-count">{{ cat.skills?.length || 0 }} {{ cat.skills?.length === 1 ? 'technology' : 'technologies' }}</span>
+              </div>
+            </header>
+            <ul class="skill-items">
               @for (skill of cat.skills; track skill.name) {
-                <span class="skill-badge">{{ skill.name }}</span>
+                <li class="skill-badge">
+                  @if (skill.icon) { <i class="bi" [ngClass]="skill.icon" aria-hidden="true"></i> }
+                  {{ skill.name }}
+                </li>
               }
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+            </ul>
+          </article>
+        }
+      </div>
+    }
   </div>
 </section>

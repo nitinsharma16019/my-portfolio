@@ -1,1 +1,16 @@
-.admin-content { padding-top: 80px; }
+@import 'variables';
+@import 'mixins';
+
+.admin-layout.collapsed .admin-content {
+  margin-left: $sidebar-collapsed;
+  @include responsive(lg) { margin-left: 0; }
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed; inset: 0; z-index: 1035;
+  background: var(--modal-overlay);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease both;
+  @include responsive(lg) { display: block; }
+}

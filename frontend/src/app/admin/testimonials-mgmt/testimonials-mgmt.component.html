@@ -1,43 +1,95 @@
 <div class="admin-page">
-  <div class="page-header"><div><h2 class="page-title">Testimonials</h2><p class="page-subtitle">Manage client testimonials.</p></div>
-    @if (!editing) { <button class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add Testimonial</button> }
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ editing ? (editingId ? 'Edit testimonial' : 'New testimonial') : 'Testimonials' }}</h1>
+      <p class="page-subtitle">Client feedback shown in the testimonials section of your site.</p>
+    </div>
+    @if (!editing) {
+      <button type="button" class="btn-primary-custom btn-sm-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add testimonial</button>
+    } @else {
+      <button type="button" class="btn-ghost btn-sm-custom" (click)="cancel()"><i class="bi bi-arrow-left"></i> Back to list</button>
+    }
   </div>
+
   @if (editing) {
-    <div class="admin-card">
-      <h5>{{ editingId ? 'Edit' : 'Add' }} Testimonial</h5>
+    <div class="admin-card editor-card">
       <form [formGroup]="form" novalidate>
         <div class="row g-3">
-          <div class="col-md-6"><label class="form-label">Client Name *</label><input class="form-control" formControlName="clientName" /></div>
-          <div class="col-md-6"><label class="form-label">Client Title</label><input class="form-control" formControlName="clientTitle" placeholder="CEO at Company" /></div>
-          <div class="col-12"><label class="form-label">Content *</label><textarea class="form-control" formControlName="content" rows="4"></textarea></div>
-          <div class="col-md-4"><label class="form-label">Rating (1-5)</label><input class="form-control" type="number" formControlName="rating" min="1" max="5" /></div>
-          <div class="col-md-4"><label class="form-label">Active</label><div class="form-check form-switch mt-2"><input class="form-check-input" type="checkbox" formControlName="isActive" /></div></div>
-          <div class="col-12 d-flex gap-2">
-            <button type="button" class="btn-primary-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save</button>
-            <button type="button" class="btn-outline-custom" (click)="cancel()">Cancel</button>
+          <div class="col-md-6">
+            <label class="form-label" for="t-name">Client name *</label>
+            <input id="t-name" class="form-control" formControlName="clientName" [class.is-invalid]="form.get('clientName')?.touched && form.get('clientName')?.invalid" />
+            @if (form.get('clientName')?.touched && form.get('clientName')?.invalid) { <div class="invalid-feedback">Client name is required</div> }
           </div>
+          <div class="col-md-6">
+            <label class="form-label" for="t-title">Client title</label>
+            <input id="t-title" class="form-control" formControlName="clientTitle" placeholder="CEO at Company" />
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="t-content">Testimonial *</label>
+            <textarea id="t-content" class="form-control" formControlName="content" rows="4" [class.is-invalid]="form.get('content')?.touched && form.get('content')?.invalid"></textarea>
+            @if (form.get('content')?.touched && form.get('content')?.invalid) { <div class="invalid-feedback">Content is required</div> }
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Rating</label>
+            <div class="star-input" role="radiogroup" aria-label="Rating">
+              @for (s of [1,2,3,4,5]; track s) {
+                <button type="button" role="radio" [attr.aria-checked]="form.get('rating')?.value === s" [attr.aria-label]="s + ' star' + (s > 1 ? 's' : '')"
+                  (click)="form.get('rating')?.setValue(s)">
+                  <i class="bi" [class.bi-star-fill]="s <= (form.get('rating')?.value || 0)" [class.bi-star]="s > (form.get('rating')?.value || 0)"></i>
+                </button>
+              }
+              <span class="form-hint m-0 ms-2">{{ form.get('rating')?.value || 0 }}/5</span>
+            </div>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" formControlName="isActive" id="t-active" />
+              <label class="form-check-label" for="t-active">Visible on the public site</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-primary-custom btn-sm-custom" (click)="save()"><i class="bi bi-check-lg"></i> Save testimonial</button>
+          <button type="button" class="btn-outline-custom btn-sm-custom" (click)="cancel()">Cancel</button>
         </div>
       </form>
     </div>
   }
+
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else if (!editing) {
-    @for (t of items; track t._id) {
-      <div class="admin-card mb-3">
-        <div class="d-flex justify-content-between align-items-start">
-          <div>
-            <div class="mb-1">@for (s of [1,2,3,4,5]; track s) { <i class="bi" [class.bi-star-fill]="s <= (t.rating || 0)" [class.bi-star]="s > (t.rating || 0)" style="color:#F59E0B;"></i> }</div>
-            <p class="mb-1" style="font-style:italic;">"{{ t.content }}"</p>
-            <strong>{{ t.clientName }}</strong> <span class="text-muted">{{ t.clientTitle ? '— ' + t.clientTitle : '' }}</span>
+    @if (items.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-chat-quote"></i></div>
+        <h4>No testimonials yet</h4>
+        <p>Add one to showcase client feedback on your portfolio.</p>
+        <button type="button" class="btn-primary-custom" (click)="openCreate()"><i class="bi bi-plus-lg"></i> Add testimonial</button>
+      </div>
+    } @else {
+      <div class="row g-4">
+        @for (t of items; track t._id) {
+          <div class="col-md-6 col-xl-4">
+            <div class="item-card" [class.inactive]="t.isActive === false">
+              <div class="item-header">
+                <div class="stars" [attr.aria-label]="(t.rating || 0) + ' out of 5'">
+                  @for (s of [1,2,3,4,5]; track s) { <i class="bi" [class.bi-star-fill]="s <= (t.rating || 0)" [class.bi-star]="s > (t.rating || 0)"></i> }
+                </div>
+                @if (t.isActive === false) { <span class="admin-badge inactive">Hidden</span> }
+              </div>
+              <p class="quote">“{{ t.content }}”</p>
+              <div class="author">
+                <span class="author-avatar" aria-hidden="true">{{ t.clientName.charAt(0) }}</span>
+                <div><strong>{{ t.clientName }}</strong>@if (t.clientTitle) { <small>{{ t.clientTitle }}</small> }</div>
+              </div>
+              <div class="item-actions mt-3">
+                <button type="button" class="icon-btn" (click)="openEdit(t)" title="Edit" aria-label="Edit testimonial"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="icon-btn danger ms-auto" (click)="confirmDel(t._id!)" title="Delete" aria-label="Delete testimonial"><i class="bi bi-trash3"></i></button>
+              </div>
+            </div>
           </div>
-          <div class="d-flex gap-1">
-            <button class="btn btn-sm btn-outline-primary" (click)="openEdit(t)"><i class="bi bi-pencil-fill"></i></button>
-            <button class="btn btn-sm btn-outline-danger" (click)="confirmDel(t._id!)"><i class="bi bi-trash-fill"></i></button>
-          </div>
-        </div>
+        }
       </div>
     }
-    @if (items.length === 0) { <p class="text-muted text-center py-4">No testimonials yet. Add one to showcase client feedback!</p> }
   }
 </div>
-<app-confirm-dialog [show]="showDel" title="Delete Testimonial" message="Delete this testimonial?" (confirmed)="doDelete()" (cancelled)="showDel=false" />
+<app-confirm-dialog [show]="showDel" title="Delete testimonial" message="Delete this testimonial permanently?" (confirmed)="doDelete()" (cancelled)="showDel=false" />

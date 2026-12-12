@@ -1,70 +1,98 @@
-<section class="section" id="projects">
+<section class="section" id="projects" aria-labelledby="projects-title">
   <div class="container">
-    <div class="text-center mb-5" appScrollAnimate>
-      <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
-      <p class="section-subtitle mx-auto">Real-world applications I've built for businesses, showcasing my ability to deliver production-ready solutions.</p>
+    <div class="section-header" appScrollAnimate>
+      <span class="eyebrow"><i class="bi bi-grid-1x2"></i> Selected work</span>
+      <h2 class="section-title" id="projects-title">Featured <span class="gradient-text">Projects</span></h2>
+      <p class="section-subtitle">Real-world applications I've built for businesses, showcasing my ability to deliver production-ready solutions.</p>
     </div>
+
+    @if (!loading && categories.length > 1) {
+      <div class="project-filters" role="tablist" aria-label="Filter projects by category" appScrollAnimate>
+        <button type="button" class="chip" role="tab" [class.active]="activeCategory === 'all'"
+          [attr.aria-selected]="activeCategory === 'all'" (click)="activeCategory = 'all'">
+          All <span class="chip-count">{{ projects.length }}</span>
+        </button>
+        @for (cat of categories; track cat.name) {
+          <button type="button" class="chip" role="tab" [class.active]="activeCategory === cat.name"
+            [attr.aria-selected]="activeCategory === cat.name" (click)="activeCategory = cat.name">
+            {{ cat.name }} <span class="chip-count">{{ cat.count }}</span>
+          </button>
+        }
+      </div>
+    }
 
     @if (loading) {
       <div class="row g-4">
         @for (i of [1,2,3]; track i) {
-          <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card" style="height: 350px;"></div></div>
+          <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card" style="height: 380px;"></div></div>
         }
       </div>
     } @else {
       <div class="row g-4">
-        @for (project of projects; track project._id; let i = $index) {
-          <div class="col-md-6" [class.col-lg-6]="project.isFeatured" [class.col-lg-4]="!project.isFeatured" appScrollAnimate>
-            <div class="project-card" [class.featured]="project.isFeatured">
-              <div class="project-thumbnail">
+        @for (project of filteredProjects; track project._id; let i = $index) {
+          <div [ngClass]="colClass(i)" [appScrollAnimate]="(i % 3) * 80">
+            <article class="project-card" [class.featured]="project.isFeatured" [class.spotlight]="isSpotlight(i)">
+              <a class="project-thumbnail" [routerLink]="['/projects', project.slug]" [attr.aria-label]="'View case study: ' + project.title" tabindex="-1">
                 @if (getProjectImages(project).length > 1) {
-                  <!-- Autoplay Carousel -->
                   <div class="project-carousel">
                     @for (img of getProjectImages(project); track img; let imgIdx = $index) {
-                      <img
-                        [src]="img"
-                        [alt]="project.title + ' - Image ' + (imgIdx + 1)"
-                        loading="lazy"
-                        class="carousel-img"
-                        [class.active]="(carouselIndexes[project._id!] || 0) === imgIdx" />
+                      <img [src]="img" [alt]="project.title + ' — screenshot ' + (imgIdx + 1)" loading="lazy" decoding="async"
+                        class="carousel-img" [class.active]="(carouselIndexes[project._id!] || 0) === imgIdx" />
                     }
-                    <div class="carousel-dots">
-                      @for (img of getProjectImages(project); track img; let dotIdx = $index) {
-                        <span
-                          class="carousel-dot"
-                          [class.active]="(carouselIndexes[project._id!] || 0) === dotIdx"
-                          (click)="setCarouselIndex(project._id!, dotIdx); $event.stopPropagation()">
-                        </span>
-                      }
-                    </div>
                   </div>
                 } @else if (getProjectImages(project).length === 1) {
-                  <img [src]="getProjectImages(project)[0]" [alt]="project.title" loading="lazy" />
+                  <img [src]="getProjectImages(project)[0]" [alt]="project.title" loading="lazy" decoding="async" />
                 } @else {
-                  <div class="project-placeholder">
-                    <i class="bi bi-code-square"></i>
+                  <div class="project-placeholder" aria-hidden="true">
+                    <i class="bi bi-window-stack"></i>
+                    <span>{{ project.title }}</span>
                   </div>
                 }
+                <span class="thumb-overlay" aria-hidden="true"><span>View case study <i class="bi bi-arrow-up-right"></i></span></span>
                 @if (project.isFeatured) {
                   <span class="featured-badge"><i class="bi bi-star-fill"></i> Featured</span>
                 }
-              </div>
+              </a>
+
+              @if (getProjectImages(project).length > 1) {
+                <div class="carousel-dots" role="group" [attr.aria-label]="project.title + ' screenshots'">
+                  @for (img of getProjectImages(project); track img; let dotIdx = $index) {
+                    <button type="button" class="carousel-dot" [class.active]="(carouselIndexes[project._id!] || 0) === dotIdx"
+                      [attr.aria-label]="'Show screenshot ' + (dotIdx + 1)"
+                      (click)="setCarouselIndex(project._id!, dotIdx); $event.stopPropagation()"></button>
+                  }
+                </div>
+              }
+
               <div class="project-body">
-                @if (project.category) {
-                  <span class="project-category">{{ project.category.name }}</span>
-                }
-                <h3 class="project-title">{{ project.title }}</h3>
+                <div class="project-meta">
+                  @if (project.category) { <span class="project-category">{{ project.category.name }}</span> }
+                  <div class="project-links">
+                    @if (project.liveUrl) {
+                      <a [href]="project.liveUrl" target="_blank" rel="noopener" class="mini-link" [attr.aria-label]="project.title + ' live demo'" title="Live demo"><i class="bi bi-box-arrow-up-right"></i></a>
+                    }
+                    @if (project.githubUrl) {
+                      <a [href]="project.githubUrl" target="_blank" rel="noopener" class="mini-link" [attr.aria-label]="project.title + ' source code'" title="Source code"><i class="bi bi-github"></i></a>
+                    }
+                  </div>
+                </div>
+                <h3 class="project-title">
+                  <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
+                </h3>
                 <p class="project-desc">{{ project.shortDescription }}</p>
                 <div class="project-tech">
                   @for (tech of project.technologies?.slice(0, 5); track tech) {
                     <span class="tech-badge">{{ tech }}</span>
+                  }
+                  @if ((project.technologies?.length || 0) > 5) {
+                    <span class="tech-more">+{{ project.technologies.length - 5 }}</span>
                   }
                 </div>
                 <a [routerLink]="['/projects', project.slug]" class="project-link">
                   View Case Study <i class="bi bi-arrow-right"></i>
                 </a>
               </div>
-            </div>
+            </article>
           </div>
         }
       </div>

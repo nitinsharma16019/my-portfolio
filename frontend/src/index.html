@@ -4,19 +4,37 @@
   <meta charset="utf-8">
   <title>Nitin Sharma — Fullstack Developer & Software Consultant</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Nitin Sharma — Fullstack Developer with 4+ years of experience building scalable web applications, real-time platforms, CRMs, and business solutions.">
   <meta name="keywords" content="Nitin Sharma, fullstack developer, Angular developer, freelance developer, web development, Node.js, portfolio">
   <meta name="author" content="Nitin Sharma">
   <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#07080D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F7F8FB" media="(prefers-color-scheme: light)">
   <meta property="og:title" content="Nitin Sharma — Fullstack Developer & Software Consultant">
   <meta property="og:description" content="I build scalable web applications, real-time platforms & business solutions.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nitin Sharma">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nitin Sharma — Fullstack Developer & Software Consultant">
+  <meta name="twitter:description" content="I build scalable web applications, real-time platforms & business solutions.">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Apply the saved theme before first paint to avoid a colour flash -->
+  <script>
+    try {
+      var t = localStorage.getItem('portfolio_theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  </script>
+
+  <!-- Fonts: Plus Jakarta Sans (display), Inter (body), JetBrains Mono (code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 </head>
 <body>
+  <noscript>This portfolio needs JavaScript enabled to load its content.</noscript>
   <app-root></app-root>
 </body>
 </html>

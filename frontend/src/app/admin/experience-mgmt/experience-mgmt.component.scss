@@ -1,7 +1,31 @@
-@import 'variables'; @import 'mixins';
-.admin-page { padding-top: 0.5rem; }
-.page-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
-.page-title { font-size:1.75rem; font-weight:800; margin-bottom:0.25rem; }
-.page-subtitle { color:var(--text-secondary); margin:0; }
-.text-primary-light { color: #8B5CF6; }
-.form-check-input:checked { background-color: #6C3CE1; border-color: #6C3CE1; }
+@import 'variables';
+@import 'mixins';
+
+.editor-card { max-width: 920px; }
+
+.row-index {
+  width: 26px; height: 26px; flex-shrink: 0; @include flex-center;
+  border-radius: 7px; background: var(--surface-bg);
+  font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+}
+
+.exp-list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+.exp-row {
+  @include card-glass;
+  border-radius: $radius-md + 2;
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.15rem 1.3rem;
+  transition: border-color $transition-normal, transform $transition-normal;
+  &:hover { border-color: rgba(var(--primary-rgb), 0.3); transform: translateY(-1px); }
+  @include responsive(sm) { flex-wrap: wrap; }
+}
+
+.exp-mark {
+  width: 46px; height: 46px; flex-shrink: 0; @include flex-center;
+  border-radius: 13px; background: var(--surface-bg); border: 1px solid var(--border-color);
+  font-family: $font-display; font-weight: 800; font-size: 1.1rem; color: var(--primary-light);
+}
+
+.exp-body { flex: 1; min-width: 0; h5 { font-size: 1rem; font-weight: 700; } }
+.exp-company { margin: 0.1rem 0 0.4rem; font-size: 0.88rem; font-weight: 600; color: var(--primary-light); }

@@ -1,41 +1,53 @@
-import { Directive, ElementRef, OnInit, OnDestroy } from '@angular/core';
+import { Directive, ElementRef, Input, OnInit, OnDestroy } from '@angular/core';
 
+/**
+ * Reveals an element when it scrolls into view.
+ * Optional stagger: `appScrollAnimate="120"` delays the reveal by 120ms.
+ * Honours `prefers-reduced-motion` by showing content immediately.
+ */
 @Directive({
   selector: '[appScrollAnimate]',
   standalone: true,
 })
 export class ScrollAnimateDirective implements OnInit, OnDestroy {
-  private observer!: IntersectionObserver;
+  @Input('appScrollAnimate') delay: number | string | null = null;
 
-  constructor(private el: ElementRef) {}
+  private observer?: IntersectionObserver;
+
+  constructor(private el: ElementRef<HTMLElement>) {}
 
   ngOnInit(): void {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      this.el.nativeElement.classList.add('animated');
+    const node = this.el.nativeElement;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      node.classList.add('animated');
       return;
     }
 
-    this.el.nativeElement.classList.add('animate-on-scroll');
+    node.classList.add('animate-on-scroll');
+    const ms = Number(this.delay);
+    if (this.delay !== null && this.delay !== '' && !isNaN(ms) && ms > 0) {
+      node.style.transitionDelay = `${ms}ms`;
+    }
 
     this.observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('animated');
-            this.observer.unobserve(entry.target);
+            this.observer?.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -60px 0px' }
     );
 
-    this.observer.observe(this.el.nativeElement);
+    this.observer.observe(node);
   }
 
   ngOnDestroy(): void {
-    if (this.observer) {
-      this.observer.disconnect();
-    }
+    this.observer?.disconnect();
   }
 }

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { AdminService } from '../services/admin.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -10,7 +11,7 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 @Component({
   selector: 'app-projects-mgmt',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ConfirmDialogComponent, LoaderComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, ConfirmDialogComponent, LoaderComponent],
   templateUrl: './projects-mgmt.component.html',
   styleUrl: './projects-mgmt.component.scss',
 })
@@ -26,6 +27,15 @@ export class ProjectsMgmtComponent implements OnInit {
   uploadingThumbnail = false;
   uploadingGallery = false;
   uploadingCount = 0;
+  search = '';
+
+  get filteredProjects(): Project[] {
+    const q = this.search.trim().toLowerCase();
+    if (!q) return this.projects;
+    return this.projects.filter((p) =>
+      [p.title, p.slug, p.category?.name, ...(p.technologies || [])].some((v) => (v || '').toLowerCase().includes(q))
+    );
+  }
 
   constructor(private admin: AdminService, private toast: ToastService, public fb: FormBuilder) { }
 

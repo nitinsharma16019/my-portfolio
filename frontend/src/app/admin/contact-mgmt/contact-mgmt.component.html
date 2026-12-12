@@ -1,18 +1,38 @@
 <div class="admin-page">
-  <h2 class="page-title">Contact Info</h2>
-  <p class="page-subtitle">Update your public contact details.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Contact Info</h1>
+      <p class="page-subtitle">Public contact details shown in the Contact section.</p>
+    </div>
+  </div>
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else {
-    <div class="admin-card mt-4">
+    <section class="admin-card form-narrow">
       <form [formGroup]="form" novalidate>
         <div class="row g-3">
-          <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" formControlName="email" type="email" /></div>
-          <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" formControlName="phone" /></div>
-          <div class="col-md-6"><label class="form-label">Location</label><input class="form-control" formControlName="location" /></div>
-          <div class="col-md-6"><label class="form-label">Availability Status</label><input class="form-control" formControlName="availabilityStatus" placeholder="Available for Freelance Projects" /></div>
-          <div class="col-12"><button type="button" class="btn-primary-custom" [disabled]="saving" (click)="save()"><i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save Changes' }}</button></div>
+          <div class="col-md-6">
+            <label class="form-label" for="c-email">Email</label>
+            <div class="input-icon"><i class="bi bi-envelope" aria-hidden="true"></i><input id="c-email" class="form-control" formControlName="email" type="email" /></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="c-phone">Phone</label>
+            <div class="input-icon"><i class="bi bi-telephone" aria-hidden="true"></i><input id="c-phone" class="form-control" formControlName="phone" /></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="c-loc">Location</label>
+            <div class="input-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i><input id="c-loc" class="form-control" formControlName="location" /></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="c-status">Availability status</label>
+            <div class="input-icon"><i class="bi bi-circle-fill status" aria-hidden="true"></i><input id="c-status" class="form-control" formControlName="availabilityStatus" placeholder="Available for Freelance Projects" /></div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-primary-custom btn-sm-custom" [disabled]="saving" (click)="save()">
+            @if (saving) { <span class="spinner-border spinner-border-sm"></span> Saving... } @else { <i class="bi bi-check-lg"></i> Save changes }
+          </button>
         </div>
       </form>
-    </div>
+    </section>
   }
 </div>

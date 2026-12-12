@@ -2,42 +2,99 @@
 @import 'mixins';
 
 .topbar {
-  position: fixed; top: 0; right: 0; left: 260px;
-  height: 64px; background: var(--card-bg); border-bottom: 1px solid var(--border-color);
-  @include flex-between; padding: 0 1.5rem; z-index: 99;
-  @include responsive(lg) { left: 0; }
+  position: fixed; top: 0; right: 0; left: $sidebar-width; z-index: 1030;
+  height: $topbar-height;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0 2.25rem;
+  background: var(--navbar-bg);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  transition: left $transition-normal;
+
+  &.collapsed { left: $sidebar-collapsed; }
+  @include responsive(lg) { left: 0 !important; padding: 0 1rem; }
 }
 
-.topbar-toggle {
-  background: none; border: none; font-size: 1.5rem;
-  color: var(--text-primary); cursor: pointer;
+.topbar-title { flex: 1; min-width: 0; }
+
+.crumbs {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.85rem; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden;
+  i { font-size: 0.65rem; }
+  .current { color: var(--text-primary); font-weight: 600; }
 }
 
-.topbar-spacer { flex: 1; }
-
-.topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+.topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
 
 .topbar-btn {
   width: 38px; height: 38px; @include flex-center;
-  border: 1px solid var(--border-color); border-radius: 8px;
-  background: transparent; color: var(--text-secondary);
-  cursor: pointer; text-decoration: none; font-size: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  color: var(--text-secondary);
+  font-size: 1rem; cursor: pointer;
   transition: all $transition-fast;
-  &:hover { border-color: $primary; color: $primary-light; }
+  &:hover { color: var(--primary-light); border-color: rgba(var(--primary-rgb), 0.4); }
+  &:focus-visible { @include focus-ring; }
 }
 
+.user-menu { position: relative; }
+
 .topbar-user {
-  display: flex; align-items: center; gap: 0.625rem;
-  padding: 0.375rem 0.875rem 0.375rem 0.375rem;
-  background: rgba($primary, 0.06); border-radius: 10px;
+  display: flex; align-items: center; gap: 0.6rem;
+  height: 42px; padding: 0 0.6rem 0 0.3rem;
+  margin-left: 0.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: var(--card-bg);
+  cursor: pointer; color: var(--text-primary);
+  transition: border-color $transition-fast;
+  &:hover { border-color: var(--border-strong); }
+  &:focus-visible { @include focus-ring; }
+  @include responsive(md) { padding: 0 0.3rem; }
 }
 
 .user-avatar {
   width: 32px; height: 32px; @include flex-center;
-  background: $gradient-primary; color: #fff; font-weight: 700;
-  border-radius: 8px; font-size: 0.85rem;
+  border-radius: 9px;
+  background: var(--gradient-primary); color: #fff;
+  font-family: $font-display; font-weight: 700; font-size: 0.85rem;
 }
 
-.user-name {
-  font-size: 0.875rem; font-weight: 600; color: var(--text-primary);
+.user-meta {
+  flex-direction: column; align-items: flex-start; line-height: 1.15;
+  strong { font-size: 0.82rem; }
+  small { font-size: 0.7rem; color: var(--text-muted); text-transform: capitalize; }
+}
+
+.caret { font-size: 0.7rem; color: var(--text-muted); }
+
+.user-dropdown {
+  position: absolute; right: 0; top: calc(100% + 8px);
+  width: 230px; padding: 0.4rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: $radius-md;
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 0.18s $ease-out both;
+  transform-origin: top right;
+}
+
+.dropdown-head {
+  padding: 0.6rem 0.7rem 0.7rem; margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border-color);
+  strong { display: block; font-size: 0.88rem; }
+  small { display: block; font-size: 0.75rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+}
+
+.dropdown-item {
+  display: flex; align-items: center; gap: 0.6rem;
+  width: 100%; padding: 0.55rem 0.7rem;
+  border: none; border-radius: 8px; background: transparent;
+  color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; text-align: left;
+  cursor: pointer;
+  &:hover, &:focus { background: var(--surface-bg); color: var(--text-primary); }
+  &.danger:hover { color: var(--danger); background: rgba(var(--danger-rgb), 0.08); }
 }

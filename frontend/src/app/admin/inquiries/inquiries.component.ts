@@ -20,6 +20,7 @@ export class InquiriesComponent implements OnInit {
   filterStatus = 'all';
   page = 1;
   totalPages = 1;
+  total = 0;
   selectedId: string | null = null;
   newStatus = 'new';
   adminNotes = '';
@@ -47,6 +48,7 @@ export class InquiriesComponent implements OnInit {
       next: (r) => {
         this.inquiries = r?.inquiries || [];
         this.totalPages = r?.pagination?.pages || 1;
+        this.total = r?.pagination?.total ?? this.inquiries.length;
         this.loading = false;
       },
       error: () => { this.loading = false; },
@@ -65,6 +67,31 @@ export class InquiriesComponent implements OnInit {
       next: () => { this.toast.success('Updated'); this.selectedId = null; this.load(); },
       error: (e) => this.toast.error(e.error?.message || 'Failed'),
     });
+  }
+
+  setFilter(value: string): void {
+    this.filterStatus = value;
+    this.page = 1;
+    this.load();
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.totalPages) return;
+    this.page = page;
+    this.load();
+  }
+
+  statusLabel(status: string): string {
+    return this.statuses.find((s) => s.value === status)?.label || status;
+  }
+
+  initials(name: string): string {
+    return (name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  }
+
+  replyLink(inq: Inquiry): string {
+    const subject = encodeURIComponent(`Re: your ${inq.projectType || 'project'} inquiry`);
+    return `mailto:${inq.email}?subject=${subject}`;
   }
 
   confirmDel(id: string): void { this.delId = id; this.showDel = true; }

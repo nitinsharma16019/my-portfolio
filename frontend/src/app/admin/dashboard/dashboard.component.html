@@ -1,88 +1,177 @@
-<div class="dashboard">
-  <h2 class="page-title">Dashboard</h2>
-  <p class="page-subtitle">Overview of your portfolio data.</p>
+<div class="admin-page dashboard">
+  <div class="page-header">
+    <div>
+      <p class="page-date">{{ today | date: 'EEEE, MMMM d' }}</p>
+      <h1 class="page-title">{{ greeting }}, {{ adminName }} 👋</h1>
+      <p class="page-subtitle">Here's what's happening with your portfolio today.</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-outline-custom btn-sm-custom" (click)="load()" [disabled]="loading">
+        <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i> Refresh
+      </button>
+      <a routerLink="/admin/projects" class="btn-primary-custom btn-sm-custom"><i class="bi bi-plus-lg"></i> New project</a>
+    </div>
+  </div>
 
-  @if (loading) {
-    <div class="row g-4 mb-4">
-      @for (i of [1,2,3,4,5,6]; track i) {
-        <div class="col-md-6 col-lg-4"><div class="skeleton" style="height:120px; border-radius:12px;"></div></div>
-      }
+  @if (loading && !stats) {
+    <div class="kpi-grid mb-4">
+      @for (i of [1,2,3,4,5,6]; track i) { <div class="skeleton" style="height: 118px;"></div> }
+    </div>
+    <div class="row g-4">
+      <div class="col-xl-8"><div class="skeleton" style="height: 320px;"></div></div>
+      <div class="col-xl-4"><div class="skeleton" style="height: 320px;"></div></div>
+    </div>
+  } @else if (loadError && !stats) {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-cloud-slash"></i></div>
+      <h4>Couldn't load dashboard data</h4>
+      <p>Check that the API is running and try again.</p>
+      <button type="button" class="btn-primary-custom" (click)="load()"><i class="bi bi-arrow-clockwise"></i> Retry</button>
     </div>
   } @else if (stats) {
-    <!-- Stats Cards -->
-    <div class="row g-4 mb-4">
-      @for (card of statCards; track card.key) {
-        <div class="col-md-6 col-lg-4">
-          <div class="stat-card">
-            <div class="stat-icon-wrap" [style.background]="card.color + '1A'">
-              <i [class]="card.icon" [style.color]="card.color"></i>
-            </div>
-            <div>
-              <div class="stat-value">{{ getStatValue(card.key) }}</div>
-              <div class="stat-label">{{ card.label }}</div>
-            </div>
+    <!-- KPI cards -->
+    <div class="kpi-grid mb-4">
+      @for (card of statCards; track card.key; let i = $index) {
+        <a class="kpi-card" [routerLink]="card.route" [style.--kpi]="card.color" [style.animation-delay.ms]="i * 50">
+          <div class="kpi-top">
+            <span class="kpi-icon" aria-hidden="true"><i [class]="card.icon"></i></span>
+            <i class="bi bi-arrow-up-right kpi-go" aria-hidden="true"></i>
           </div>
-        </div>
+          <div class="kpi-value">{{ getStatValue(card.key) }}</div>
+          <div class="kpi-label">{{ card.label }}</div>
+        </a>
       }
     </div>
 
-    <!-- Inquiry Status & Recent Inquiries -->
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="admin-card">
-          <h5 class="card-title">Inquiry Status</h5>
-          <div class="status-list">
-            <div class="status-item">
-              <span class="admin-badge new">New</span>
-              <strong>{{ stats.inquiries?.new || 0 }}</strong>
+    <div class="row g-4 mb-4">
+      <!-- Inquiry trend -->
+      <div class="col-xl-8">
+        <section class="admin-card h-100 trend-card" aria-labelledby="trend-title">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title" id="trend-title">Inquiries over time</h2>
+              <p class="card-sub">Last 6 months · {{ trendTotal }} total</p>
             </div>
-            <div class="status-item">
-              <span class="admin-badge contacted">Contacted</span>
-              <strong>{{ stats.inquiries?.contacted || 0 }}</strong>
-            </div>
-            <div class="status-item">
-              <span class="admin-badge in_progress">In Progress</span>
-              <strong>{{ stats.inquiries?.in_progress || 0 }}</strong>
-            </div>
-            <div class="status-item">
-              <span class="admin-badge completed">Completed</span>
-              <strong>{{ stats.inquiries?.completed || 0 }}</strong>
+            <div class="mini-stats">
+              <div><span>Open</span><strong>{{ openInquiries }}</strong></div>
+              <div><span>Won</span><strong>{{ conversionRate }}%</strong></div>
             </div>
           </div>
-        </div>
+          <div class="bar-chart" role="img" [attr.aria-label]="'Inquiries per month: ' + trendTotal + ' in the last 6 months'">
+            <div class="chart-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            @for (p of trend; track p.label; let last = $last) {
+              <div class="bar-col">
+                <div class="bar-track">
+                  <div class="bar" [class.current]="last" [style.height.%]="p.height">
+                    <span class="bar-tip">{{ p.count }}</span>
+                  </div>
+                </div>
+                <span class="bar-label">{{ p.label }}</span>
+              </div>
+            }
+          </div>
+        </section>
       </div>
-      <div class="col-lg-8">
-        <div class="admin-card">
+
+      <!-- Pipeline donut -->
+      <div class="col-xl-4">
+        <section class="admin-card h-100" aria-labelledby="pipeline-title">
           <div class="card-header-row">
-            <h5 class="card-title">Recent Inquiries</h5>
-            <a routerLink="/admin/inquiries" class="view-all">View All <i class="bi bi-arrow-right"></i></a>
+            <h2 class="card-title" id="pipeline-title">Inquiry pipeline</h2>
+            <a routerLink="/admin/inquiries" class="view-all">Manage <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 140 140" class="donut" role="img" [attr.aria-label]="inquiryTotal + ' inquiries by status'">
+              <circle cx="70" cy="70" [attr.r]="radius" class="donut-bg" />
+              @for (s of segments; track s.key) {
+                @if (s.value) {
+                  <circle cx="70" cy="70" [attr.r]="radius" class="donut-seg" [attr.stroke]="s.color"
+                    [attr.stroke-dasharray]="s.dash" [attr.stroke-dashoffset]="s.offset" />
+                }
+              }
+            </svg>
+            <div class="donut-center">
+              <strong>{{ inquiryTotal }}</strong>
+              <span>Total</span>
+            </div>
+          </div>
+          <ul class="legend">
+            @for (s of segments; track s.key) {
+              <li>
+                <span class="legend-dot" [style.background]="s.color"></span>
+                <span class="legend-label">{{ s.label }}</span>
+                <strong>{{ s.value }}</strong>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Recent inquiries -->
+      <div class="col-xl-8">
+        <section class="admin-card h-100 p-0 overflow-hidden" aria-labelledby="recent-title">
+          <div class="card-header-row px-4 pt-4">
+            <h2 class="card-title" id="recent-title">Recent inquiries</h2>
+            <a routerLink="/admin/inquiries" class="view-all">View all <i class="bi bi-arrow-right"></i></a>
           </div>
           @if (stats.recentInquiries?.length) {
             <div class="table-responsive">
               <table class="admin-table">
                 <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                  </tr>
+                  <tr><th>Client</th><th class="d-none d-md-table-cell">Project</th><th>Status</th><th class="d-none d-sm-table-cell">Received</th></tr>
                 </thead>
                 <tbody>
                   @for (inq of stats.recentInquiries; track inq._id) {
                     <tr>
-                      <td><strong>{{ inq.name }}</strong></td>
-                      <td>{{ inq.email }}</td>
-                      <td><span class="admin-badge" [ngClass]="inq.status">{{ inq.status }}</span></td>
-                      <td>{{ formatDate(inq.createdAt) }}</td>
+                      <td>
+                        <div class="client-cell">
+                          <span class="client-avatar" aria-hidden="true">{{ initials(inq.name) }}</span>
+                          <span class="client-info">
+                            <strong>{{ inq.name }}</strong>
+                            <small>{{ inq.email }}</small>
+                          </span>
+                        </div>
+                      </td>
+                      <td class="cell-muted d-none d-md-table-cell">{{ inq.projectType || '—' }}</td>
+                      <td><span class="admin-badge" [ngClass]="inq.status">{{ statusLabel(inq.status) }}</span></td>
+                      <td class="cell-muted d-none d-sm-table-cell text-nowrap">{{ formatDate(inq.createdAt) }}</td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
           } @else {
-            <p class="text-muted text-center py-3">No inquiries yet.</p>
+            <div class="inline-empty"><i class="bi bi-inbox"></i><p>No inquiries yet. They'll show up here as soon as someone reaches out.</p></div>
           }
+        </section>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="side-stack">
+          <!-- Content overview -->
+          <section class="admin-card" aria-labelledby="content-title">
+            <h2 class="card-title" id="content-title">Content overview</h2>
+            <ul class="progress-list">
+              @for (b of contentBars; track b.label) {
+                <li>
+                  <div class="progress-head"><span>{{ b.label }}</span><strong>{{ b.value }}</strong></div>
+                  <div class="progress-track"><div class="progress-fill" [style.width.%]="b.pct" [style.background]="b.color"></div></div>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- Quick actions -->
+          <section class="admin-card" aria-labelledby="actions-title">
+            <h2 class="card-title" id="actions-title">Quick actions</h2>
+            <div class="quick-grid">
+              @for (a of quickActions; track a.label) {
+                <a [routerLink]="a.route" class="quick-action"><i [class]="a.icon" aria-hidden="true"></i><span>{{ a.label }}</span></a>
+              }
+            </div>
+          </section>
         </div>
       </div>
     </div>

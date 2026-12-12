@@ -1,136 +1,137 @@
 // ============================================
 // Theme System — CSS Custom Properties
+// Every component reads colours from these tokens, so switching
+// `data-theme` on <html> restyles the whole app (public + admin).
 // ============================================
+
+@mixin theme-base-dark {
+  color-scheme: dark;
+  --bg-primary: #07080D;
+  --bg-secondary: #0B0D14;
+  --bg-elevated: #0E1118;
+  --card-bg: #10131B;
+  --card-bg-hover: #141824;
+  --surface-bg: #181C27;
+  --surface-hover: #1F2431;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #F5F7FB;
+  --text-secondary: #A1A8B8;
+  --text-muted: #6B7285;
+  --shadow-color: rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 24px 60px -18px rgba(0, 0, 0, 0.75);
+  --input-bg: #0C0F16;
+  --input-border: rgba(255, 255, 255, 0.1);
+  --navbar-bg: rgba(7, 8, 13, 0.72);
+  --glass-bg: rgba(16, 19, 27, 0.6);
+  --modal-overlay: rgba(3, 4, 8, 0.72);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --on-primary: #FFFFFF;
+}
+
+@mixin theme-base-light {
+  color-scheme: light;
+  --bg-primary: #F7F8FB;
+  --bg-secondary: #EFF1F6;
+  --bg-elevated: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --card-bg-hover: #FFFFFF;
+  --surface-bg: #F1F3F8;
+  --surface-hover: #E8EBF2;
+  --border-color: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #0B0D14;
+  --text-secondary: #4B5263;
+  --text-muted: #8A91A3;
+  --shadow-color: rgba(15, 23, 42, 0.08);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+  --shadow-lg: 0 24px 60px -20px rgba(15, 23, 42, 0.22);
+  --input-bg: #FFFFFF;
+  --input-border: rgba(15, 23, 42, 0.12);
+  --navbar-bg: rgba(247, 248, 251, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --modal-overlay: rgba(15, 23, 42, 0.45);
+  --grid-line: rgba(15, 23, 42, 0.05);
+  --on-primary: #FFFFFF;
+}
+
+@mixin accent($primary, $primary-light, $primary-rgb, $secondary, $secondary-rgb) {
+  --primary: #{$primary};
+  --primary-light: #{$primary-light};
+  --primary-rgb: #{$primary-rgb};
+  --secondary: #{$secondary};
+  --secondary-rgb: #{$secondary-rgb};
+  --gradient-primary: linear-gradient(135deg, #{$primary} 0%, #{$secondary} 100%);
+  --ring: 0 0 0 4px rgba(var(--primary-rgb), 0.18);
+}
+
+// Status colours are shared by every theme
+:root {
+  --success: #22C55E;
+  --success-rgb: 34, 197, 94;
+  --danger: #F43F5E;
+  --danger-rgb: 244, 63, 94;
+  --warning: #F59E0B;
+  --warning-rgb: 245, 158, 11;
+  --info: #38BDF8;
+  --info-rgb: 56, 189, 248;
+}
 
 // ---------- DARK (Default) ----------
 :root,
 [data-theme='dark'] {
-  --bg-primary: #0F172A;
-  --bg-secondary: #131C31;
-  --card-bg: #1E293B;
-  --surface-bg: #334155;
-  --border-color: #475569;
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --primary: #6C3CE1;
-  --primary-light: #8B5CF6;
-  --primary-rgb: 108, 60, 225;
-  --secondary: #0EA5E9;
-  --secondary-rgb: 14, 165, 233;
-  --shadow-color: rgba(0, 0, 0, 0.3);
-  --input-bg: #1E293B;
-  --input-border: #475569;
-  --navbar-bg: rgba(15, 23, 42, 0.85);
-  --modal-overlay: rgba(0, 0, 0, 0.7);
+  @include theme-base-dark;
+  @include accent(#7C5CFF, #A48BFF, '124, 92, 255', #22D3EE, '34, 211, 238');
 }
 
 // ---------- LIGHT ----------
 [data-theme='light'] {
-  --bg-primary: #F8FAFC;
-  --bg-secondary: #F1F5F9;
-  --card-bg: #FFFFFF;
-  --surface-bg: #E2E8F0;
-  --border-color: #CBD5E1;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  --primary: #6C3CE1;
-  --primary-light: #7C4DFF;
-  --primary-rgb: 108, 60, 225;
-  --secondary: #0EA5E9;
-  --secondary-rgb: 14, 165, 233;
-  --shadow-color: rgba(0, 0, 0, 0.08);
-  --input-bg: #FFFFFF;
-  --input-border: #CBD5E1;
-  --navbar-bg: rgba(248, 250, 252, 0.85);
-  --modal-overlay: rgba(0, 0, 0, 0.5);
+  @include theme-base-light;
+  @include accent(#6D4AFF, #7C5CFF, '109, 74, 255', #0891B2, '8, 145, 178');
 }
 
-// ---------- MIDNIGHT BLUE (Light base + Blue accents) ----------
+// ---------- MIDNIGHT (deep navy + electric blue) ----------
 [data-theme='midnight'] {
-  --bg-primary: #F0F4FF;
-  --bg-secondary: #E8EEFF;
-  --card-bg: #FFFFFF;
-  --surface-bg: #DBEAFE;
-  --border-color: #BFDBFE;
-  --text-primary: #1E293B;
-  --text-secondary: #3B5998;
-  --text-muted: #93A8D2;
-  --primary: #2563EB;
-  --primary-light: #3B82F6;
-  --primary-rgb: 37, 99, 235;
-  --secondary: #6366F1;
-  --secondary-rgb: 99, 102, 241;
-  --shadow-color: rgba(37, 99, 235, 0.08);
-  --input-bg: #FFFFFF;
-  --input-border: #BFDBFE;
-  --navbar-bg: rgba(240, 244, 255, 0.88);
-  --modal-overlay: rgba(30, 41, 59, 0.5);
+  @include theme-base-dark;
+  --bg-primary: #050914;
+  --bg-secondary: #08101F;
+  --bg-elevated: #0B1426;
+  --card-bg: #0C162A;
+  --card-bg-hover: #0F1B33;
+  --surface-bg: #13203B;
+  --surface-hover: #182746;
+  --input-bg: #081124;
+  --navbar-bg: rgba(5, 9, 20, 0.75);
+  --glass-bg: rgba(12, 22, 42, 0.6);
+  @include accent(#3B82F6, #60A5FA, '59, 130, 246', #818CF8, '129, 140, 248');
 }
 
-// ---------- CYBERPUNK (Light base + Cyan/Pink accents) ----------
+// ---------- CYBERPUNK (dark + cyan/pink neon) ----------
 [data-theme='cyberpunk'] {
-  --bg-primary: #F0FDFA;
-  --bg-secondary: #E6FFFE;
-  --card-bg: #FFFFFF;
-  --surface-bg: #CFFAFE;
-  --border-color: #A5F3FC;
-  --text-primary: #164E63;
-  --text-secondary: #0E7490;
-  --text-muted: #67E8F9;
-  --primary: #0891B2;
-  --primary-light: #06B6D4;
-  --primary-rgb: 8, 145, 178;
-  --secondary: #EC4899;
-  --secondary-rgb: 236, 72, 153;
-  --shadow-color: rgba(8, 145, 178, 0.1);
-  --input-bg: #FFFFFF;
-  --input-border: #A5F3FC;
-  --navbar-bg: rgba(240, 253, 250, 0.88);
-  --modal-overlay: rgba(22, 78, 99, 0.5);
+  @include theme-base-dark;
+  --bg-primary: #08060E;
+  --bg-secondary: #0D0A16;
+  --card-bg: #130F1F;
+  --card-bg-hover: #181327;
+  --surface-bg: #1D1730;
+  @include accent(#06B6D4, #22D3EE, '6, 182, 212', #EC4899, '236, 72, 153');
 }
 
-// ---------- OCEAN (Light base + Teal/Aqua accents) ----------
+// ---------- OCEAN (light + teal) ----------
 [data-theme='ocean'] {
-  --bg-primary: #F0FDF4;
-  --bg-secondary: #ECFDF5;
-  --card-bg: #FFFFFF;
-  --surface-bg: #D1FAE5;
-  --border-color: #A7F3D0;
-  --text-primary: #064E3B;
-  --text-secondary: #047857;
-  --text-muted: #6EE7B7;
-  --primary: #059669;
-  --primary-light: #10B981;
-  --primary-rgb: 5, 150, 105;
-  --secondary: #0D9488;
-  --secondary-rgb: 13, 148, 136;
-  --shadow-color: rgba(5, 150, 105, 0.08);
-  --input-bg: #FFFFFF;
-  --input-border: #A7F3D0;
-  --navbar-bg: rgba(240, 253, 244, 0.88);
-  --modal-overlay: rgba(6, 78, 59, 0.5);
+  @include theme-base-light;
+  --bg-primary: #F4FAF8;
+  --bg-secondary: #EAF4F1;
+  @include accent(#0D9488, #14B8A6, '13, 148, 136', #0284C7, '2, 132, 199');
 }
 
-// ---------- SUNSET (Light base + Warm Orange/Amber accents) ----------
+// ---------- SUNSET (light + warm amber) ----------
 [data-theme='sunset'] {
-  --bg-primary: #FFFBEB;
-  --bg-secondary: #FEF3C7;
-  --card-bg: #FFFFFF;
-  --surface-bg: #FDE68A;
-  --border-color: #FCD34D;
-  --text-primary: #78350F;
-  --text-secondary: #92400E;
-  --text-muted: #D97706;
-  --primary: #D97706;
-  --primary-light: #F59E0B;
-  --primary-rgb: 217, 119, 6;
-  --secondary: #EA580C;
-  --secondary-rgb: 234, 88, 12;
-  --shadow-color: rgba(217, 119, 6, 0.1);
-  --input-bg: #FFFFFF;
-  --input-border: #FCD34D;
-  --navbar-bg: rgba(255, 251, 235, 0.88);
-  --modal-overlay: rgba(120, 53, 15, 0.5);
+  @include theme-base-light;
+  --bg-primary: #FBF8F4;
+  --bg-secondary: #F5EFE7;
+  @include accent(#EA580C, #F97316, '234, 88, 12', #DB2777, '219, 39, 119');
 }

@@ -1,55 +1,91 @@
 <div class="admin-page">
-  <h2 class="page-title">Hero Section</h2>
-  <p class="page-subtitle">Customize the hero area visitors see first.</p>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Hero Section</h1>
+      <p class="page-subtitle">Customize the first thing visitors see on your portfolio.</p>
+    </div>
+    <a href="/" target="_blank" rel="noopener" class="btn-outline-custom btn-sm-custom"><i class="bi bi-box-arrow-up-right"></i> View live</a>
+  </div>
   @if (loading) { <app-loader [fullscreen]="true" /> }
   @else {
-    <div class="admin-card mt-4">
-      <form [formGroup]="form" novalidate>
-        <div class="row g-3">
-          <!-- Hero Image -->
-          <div class="col-12">
-            <label class="form-label fw-bold">Hero Image</label>
-            <div class="d-flex align-items-start gap-4">
-              <div class="hero-preview">
-                @if (imagePreview) {
-                  <img [src]="imagePreview" alt="Hero" />
-                } @else {
-                  <div class="hero-placeholder"><i class="bi bi-image"></i></div>
-                }
-              </div>
-              <div class="d-flex flex-column gap-2">
-                <button type="button" class="upload-btn" [disabled]="uploading" (click)="openFilePicker()">
-                  <i class="bi" [class.bi-cloud-upload]="!uploading" [class.bi-arrow-repeat]="uploading" [class.spin]="uploading"></i>
-                  {{ uploading ? 'Uploading...' : (imagePreview ? 'Change Image' : 'Upload Image') }}
-                </button>
-                <input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onImageSelect($event)" />
-                @if (imagePreview) {
-                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeImage()">
-                    <i class="bi bi-trash"></i> Remove
-                  </button>
-                }
-                <small class="text-muted">Recommended: 600×600px or higher (max 10 MB)</small>
-                @if (imageDirty) { <small class="text-warning">Image not saved yet — click "Save Changes".</small> }
-              </div>
+    <form [formGroup]="form" novalidate class="split-grid">
+      <div class="d-flex flex-column gap-4 min-w-0">
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-image"></i> Hero image</h2>
+          <div class="media-field mt-3">
+            <div class="media-preview hero-preview">
+              @if (imagePreview) { <img [src]="imagePreview" alt="Hero image preview" /> } @else { <i class="bi bi-image"></i> }
+            </div>
+            <div class="media-actions">
+              <button type="button" class="upload-btn" [disabled]="uploading" (click)="openFilePicker()">
+                <i class="bi" [class.bi-cloud-arrow-up]="!uploading" [class.bi-arrow-repeat]="uploading" [class.spin]="uploading"></i>
+                {{ uploading ? 'Uploading...' : (imagePreview ? 'Change image' : 'Upload image') }}
+              </button>
+              <input #fileInput type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="onImageSelect($event)" />
+              @if (imagePreview) {
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeImage()"><i class="bi bi-trash3"></i> Remove</button>
+              }
+              <span class="form-hint">Recommended: 600×600px or higher (max 10 MB)</span>
+              @if (imageDirty) { <span class="unsaved-note"><i class="bi bi-exclamation-circle"></i> Not saved yet — click “Save changes”.</span> }
             </div>
           </div>
+        </section>
 
-          <div class="col-12"><label class="form-label">Heading *</label><input class="form-control" formControlName="heading" /></div>
-          <div class="col-md-6"><label class="form-label">Subheading</label><input class="form-control" formControlName="subheading" /></div>
-          <div class="col-md-6">
-            <label class="form-label">Active</label>
-            <div class="form-check form-switch mt-2">
-              <input class="form-check-input" type="checkbox" formControlName="isActive" />
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-type"></i> Content</h2>
+          <div class="row g-3 mt-1">
+            <div class="col-12">
+              <label class="form-label" for="h-heading">Heading *</label>
+              <input id="h-heading" class="form-control" formControlName="heading" [class.is-invalid]="form.get('heading')?.touched && form.get('heading')?.invalid" />
+              <span class="form-hint">The last words are highlighted with the accent gradient on the site.</span>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="h-sub">Badge / subheading</label>
+              <input id="h-sub" class="form-control" formControlName="subheading" />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" formControlName="isActive" id="h-active" />
+                <label class="form-check-label" for="h-active">Active</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="h-desc">Description</label>
+              <textarea id="h-desc" class="form-control" formControlName="description" rows="4"></textarea>
             </div>
           </div>
-          <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" formControlName="description" rows="4"></textarea></div>
-          <div class="col-md-6"><label class="form-label">Primary CTA Text</label><input class="form-control" formControlName="primaryCtaText" /></div>
-          <div class="col-md-6"><label class="form-label">Primary CTA Link</label><input class="form-control" formControlName="primaryCtaLink" /></div>
-          <div class="col-md-6"><label class="form-label">Secondary CTA Text</label><input class="form-control" formControlName="secondaryCtaText" /></div>
-          <div class="col-md-6"><label class="form-label">Secondary CTA Link</label><input class="form-control" formControlName="secondaryCtaLink" /></div>
-          <div class="col-12"><button type="button" class="btn-primary-custom" [disabled]="saving" (click)="save()"><i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save Changes' }}</button></div>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-cursor"></i> Call-to-action buttons</h2>
+          <div class="row g-3 mt-1">
+            <div class="col-md-6"><label class="form-label" for="h-p-text">Primary button text</label><input id="h-p-text" class="form-control" formControlName="primaryCtaText" /></div>
+            <div class="col-md-6"><label class="form-label" for="h-p-link">Primary button link</label><input id="h-p-link" class="form-control font-mono" formControlName="primaryCtaLink" placeholder="#projects" /></div>
+            <div class="col-md-6"><label class="form-label" for="h-s-text">Secondary button text</label><input id="h-s-text" class="form-control" formControlName="secondaryCtaText" /></div>
+            <div class="col-md-6"><label class="form-label" for="h-s-link">Secondary button link</label><input id="h-s-link" class="form-control font-mono" formControlName="secondaryCtaLink" placeholder="#contact" /></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-primary-custom btn-sm-custom" [disabled]="saving" (click)="save()">
+              @if (saving) { <span class="spinner-border spinner-border-sm"></span> Saving... } @else { <i class="bi bi-check-lg"></i> Save changes }
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="preview-col">
+        <div class="preview-card">
+          <span class="preview-label"><i class="bi bi-eye"></i> Live preview</span>
+          <div class="preview-hero">
+            @if (form.get('subheading')?.value) { <span class="pv-badge"><span class="dot"></span>{{ form.get('subheading')?.value }}</span> }
+            <h3>{{ form.get('heading')?.value || 'Your heading' }}</h3>
+            <p>{{ form.get('description')?.value || 'Your short description appears here.' }}</p>
+            <div class="pv-ctas">
+              <span class="pv-btn primary">{{ form.get('primaryCtaText')?.value || 'Primary' }}</span>
+              <span class="pv-btn">{{ form.get('secondaryCtaText')?.value || 'Secondary' }}</span>
+            </div>
+          </div>
         </div>
-      </form>
-    </div>
+      </aside>
+    </form>
   }
 </div>

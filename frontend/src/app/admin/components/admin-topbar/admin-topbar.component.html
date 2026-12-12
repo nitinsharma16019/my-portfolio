@@ -1,18 +1,43 @@
-<header class="topbar">
-  <button class="topbar-toggle d-lg-none" (click)="toggleSidebar.emit()">
+<header class="topbar" [class.collapsed]="collapsed">
+  <button type="button" class="topbar-btn d-lg-none" (click)="toggleSidebar.emit()" aria-label="Open menu">
     <i class="bi bi-list"></i>
   </button>
-  <div class="topbar-spacer"></div>
+
+  <div class="topbar-title">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <span>Admin</span><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="current">{{ pageTitle }}</span>
+    </nav>
+  </div>
+
   <div class="topbar-actions">
-    <button class="topbar-btn" (click)="themeService.toggleTheme()" [attr.aria-label]="'Theme: ' + currentThemeOption.label">
-      <i class="bi" [ngClass]="currentThemeOption.icon"></i>
+    <button type="button" class="topbar-btn" (click)="toggleTheme()" [attr.aria-label]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+      [title]="isDark ? 'Light mode' : 'Dark mode'">
+      <i class="bi" [class.bi-sun]="isDark" [class.bi-moon-stars]="!isDark"></i>
     </button>
-    <a href="/" target="_blank" class="topbar-btn" aria-label="View site">
+    <a href="/" target="_blank" rel="noopener" class="topbar-btn d-none d-sm-flex" aria-label="View live site" title="View live site">
       <i class="bi bi-box-arrow-up-right"></i>
     </a>
-    <div class="topbar-user">
-      <span class="user-avatar">{{ adminInitial }}</span>
-      <span class="user-name d-none d-md-inline">{{ adminName }}</span>
+
+    <div class="user-menu">
+      <button type="button" class="topbar-user" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-haspopup="true">
+        <span class="user-avatar" aria-hidden="true">{{ adminInitial }}</span>
+        <span class="user-meta d-none d-md-flex">
+          <strong>{{ adminName }}</strong>
+          <small>{{ adminRole }}</small>
+        </span>
+        <i class="bi bi-chevron-down caret d-none d-md-inline" aria-hidden="true"></i>
+      </button>
+      @if (menuOpen) {
+        <div class="user-dropdown" role="menu">
+          <div class="dropdown-head">
+            <strong>{{ adminName }}</strong>
+            @if (adminEmail) { <small>{{ adminEmail }}</small> }
+          </div>
+          <a routerLink="/admin/profile" class="dropdown-item" role="menuitem" (click)="menuOpen = false"><i class="bi bi-person"></i> Edit profile</a>
+          <a href="/" target="_blank" rel="noopener" class="dropdown-item" role="menuitem" (click)="menuOpen = false"><i class="bi bi-globe2"></i> View live site</a>
+          <button type="button" class="dropdown-item danger" role="menuitem" (click)="logout()"><i class="bi bi-box-arrow-left"></i> Logout</button>
+        </div>
+      }
     </div>
   </div>
 </header>

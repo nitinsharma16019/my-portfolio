@@ -1,8 +1,9 @@
-<section class="section-alt" id="services">
+<section class="section-alt" id="services" aria-labelledby="services-title">
   <div class="container">
-    <div class="text-center mb-5" appScrollAnimate>
-      <h2 class="section-title">Services I <span class="gradient-text">Offer</span></h2>
-      <p class="section-subtitle mx-auto">Specialized services tailored to help businesses build powerful, scalable digital solutions.</p>
+    <div class="section-header" appScrollAnimate>
+      <span class="eyebrow"><i class="bi bi-stars"></i> Services</span>
+      <h2 class="section-title" id="services-title">What I can <span class="gradient-text">build for you</span></h2>
+      <p class="section-subtitle">Specialized services tailored to help businesses build powerful, scalable digital solutions.</p>
     </div>
 
     @if (loading) {
@@ -14,17 +15,22 @@
     } @else {
       <div class="row g-4">
         @for (service of services; track service._id; let i = $index) {
-          <div class="col-md-6 col-lg-4" appScrollAnimate>
-            <div class="service-card" [class]="'animate-delay-' + ((i % 3) + 1)">
-              <div class="service-icon"><i [class]="service.icon"></i></div>
+          <div class="col-md-6 col-lg-4" [appScrollAnimate]="(i % 3) * 90">
+            <article class="service-card">
+              <div class="service-top">
+                <div class="service-icon" aria-hidden="true"><i class="bi" [ngClass]="service.icon || 'bi bi-gear'"></i></div>
+                <span class="service-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+              </div>
               <h3 class="service-title">{{ service.title }}</h3>
               <p class="service-desc">{{ service.description }}</p>
-              <div class="service-tech">
-                @for (tech of service.technologies; track tech) {
-                  <span class="tech-badge">{{ tech }}</span>
-                }
-              </div>
-            </div>
+              @if (service.technologies?.length) {
+                <div class="service-tech">
+                  @for (tech of service.technologies; track tech) {
+                    <span class="tech-badge">{{ tech }}</span>
+                  }
+                </div>
+              }
+            </article>
           </div>
         }
       </div>
