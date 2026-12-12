@@ -1,4 +1,4 @@
-<section class="section-alt" id="skills" aria-labelledby="skills-title">
+<section class="section-alt skills-section" id="skills" aria-labelledby="skills-title">
   <div class="container">
     <div class="section-header" appScrollAnimate>
       <span class="eyebrow"><i class="bi bi-cpu"></i> Toolkit</span>
@@ -7,29 +7,68 @@
     </div>
 
     @if (loading) {
-      <div class="row g-4">
-        @for (i of [1,2,3]; track i) { <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card"></div></div> }
-      </div>
-    } @else {
-      <div class="skills-grid">
-        @for (cat of skills; track cat._id; let i = $index) {
-          <article class="skill-card" [appScrollAnimate]="(i % 3) * 80">
-            <header class="skill-header">
-              <div class="skill-icon" aria-hidden="true"><i class="bi" [ngClass]="cat.icon || 'bi bi-code-slash'"></i></div>
+      <div class="skeleton" style="height: 420px; border-radius: 28px;"></div>
+    } @else if (skills.length) {
+      <div class="skills-explorer" appScrollAnimate>
+        <!-- Category rail -->
+        <div class="category-rail" role="tablist" aria-label="Skill categories" aria-orientation="vertical" (keydown)="onRailKey($event)">
+          @for (cat of skills; track cat._id; let i = $index) {
+            <button type="button" class="category-tab" role="tab" [id]="'skill-tab-' + i"
+              [class.active]="active === i" [attr.aria-selected]="active === i" [attr.aria-controls]="'skill-panel'"
+              [attr.tabindex]="active === i ? 0 : -1" (click)="select(i)">
+              <span class="tab-icon" aria-hidden="true"><i class="bi" [ngClass]="cat.icon || 'bi-code-slash'"></i></span>
+              <span class="tab-text">
+                <span class="tab-name">{{ cat.name }}</span>
+                <span class="tab-count">{{ cat.skills?.length || 0 }} {{ cat.skills?.length === 1 ? 'skill' : 'skills' }}</span>
+              </span>
+              <i class="bi bi-chevron-right tab-chevron" aria-hidden="true"></i>
+            </button>
+          }
+          <div class="rail-total">
+            <strong>{{ totalSkills }}</strong>
+            <span>technologies across {{ skills.length }} areas</span>
+          </div>
+        </div>
+
+        <!-- Active category panel -->
+        @if (current; as cat) {
+          <div class="skill-panel" id="skill-panel" role="tabpanel" [attr.aria-labelledby]="'skill-tab-' + active">
+            <div class="panel-glow" aria-hidden="true"></div>
+            <header class="panel-head">
+              <div class="panel-icon" aria-hidden="true"><i class="bi" [ngClass]="cat.icon || 'bi-code-slash'"></i></div>
               <div>
+                <span class="panel-kicker">{{ (active + 1).toString().padStart(2, '0') }} / {{ skills.length.toString().padStart(2, '0') }}</span>
                 <h3>{{ cat.name }}</h3>
-                <span class="skill-count">{{ cat.skills?.length || 0 }} {{ cat.skills?.length === 1 ? 'technology' : 'technologies' }}</span>
               </div>
+              <span class="panel-count">{{ cat.skills?.length || 0 }}</span>
             </header>
-            <ul class="skill-items">
-              @for (skill of cat.skills; track skill.name) {
-                <li class="skill-badge">
-                  @if (skill.icon) { <i class="bi" [ngClass]="skill.icon" aria-hidden="true"></i> }
-                  {{ skill.name }}
-                </li>
-              }
-            </ul>
-          </article>
+
+            @for (key of [renderKey]; track key) {
+              <ul class="skill-grid">
+                @for (skill of cat.skills; track skill.name; let j = $index) {
+                  <li class="skill-tile" [style.animation-delay.ms]="j * 45" [style.--hue]="hue(skill.name)">
+                    <span class="skill-mark" aria-hidden="true">
+                      @if (skill.icon) { <i class="bi" [ngClass]="skill.icon"></i> } @else { {{ abbr(skill.name) }} }
+                    </span>
+                    <span class="skill-name">{{ skill.name }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <footer class="panel-foot">
+              <span class="foot-label">Also in my toolkit</span>
+              <div class="foot-chips">
+                @for (other of others; track other.index) {
+                  <button type="button" class="foot-chip" (click)="select(other.index)" [attr.aria-label]="'Show ' + other.name + ' skills'">
+                    <i class="bi" [ngClass]="other.icon || 'bi-code-slash'" aria-hidden="true"></i>
+                    {{ other.preview }}
+                    @if (other.more) { <span class="more">+{{ other.more }}</span> }
+                  </button>
+                }
+              </div>
+            </footer>
+          </div>
         }
       </div>
     }

@@ -74,6 +74,24 @@ export class FeaturedProjectsComponent implements OnInit, OnDestroy {
     return images;
   }
 
+  /** Hostname for the browser-frame address bar (falls back to the slug). */
+  displayUrl(project: Project): string {
+    if (project.liveUrl) {
+      try { return new URL(project.liveUrl).hostname.replace(/^www\./, ''); } catch { /* not a full URL */ }
+    }
+    return `${project.slug}.app`;
+  }
+
+  /** Text before an em/en dash, e.g. "AstroPill — Real-Time…" → "AstroPill". */
+  shortTitle(title: string): string {
+    return (title || '').split(/\s+[—–-]\s+/)[0];
+  }
+
+  monogram(title: string): string {
+    const words = this.shortTitle(title).split(/[\s&-]+/).filter((w) => /[A-Za-z]/.test(w));
+    return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase() || 'P';
+  }
+
   setCarouselIndex(projectId: string, index: number): void {
     this.carouselIndexes[projectId] = index;
   }
