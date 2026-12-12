@@ -1,4 +1,4 @@
-<section class="section-alt" id="contact" aria-labelledby="contact-title">
+<section class="section-alt contact-section" id="contact" aria-labelledby="contact-title">
   <div class="container">
     <div class="section-header" appScrollAnimate>
       <span class="eyebrow"><i class="bi bi-envelope"></i> Contact</span>
@@ -6,75 +6,70 @@
       <p class="section-subtitle">Ready to start your project? Send me a message and I'll get back to you as soon as possible.</p>
     </div>
 
-    <div class="row g-4 g-lg-5">
-      <div class="col-lg-5" appScrollAnimate>
-        <aside class="contact-info-card">
-          <h3>Get in touch</h3>
-          <p class="contact-intro">I'm currently available for freelance work. Let's discuss how I can help bring your project to life.</p>
+    <div class="contact-shell" appScrollAnimate>
+      <!-- Brand / info panel -->
+      <aside class="info-panel">
+        <div class="info-bg" aria-hidden="true"><span class="orb a"></span><span class="orb b"></span></div>
 
+        <div class="info-top">
           @if (contactInfo?.availabilityStatus) {
-            <div class="availability">
-              <span class="status-dot" aria-hidden="true"></span>
-              <span>{{ contactInfo!.availabilityStatus }}</span>
-            </div>
+            <span class="availability"><span class="dot" aria-hidden="true"></span>{{ contactInfo!.availabilityStatus }}</span>
           }
+          <h3>Let's build something great together.</h3>
+          <p>Tell me about your idea. I usually reply within 24 hours with next steps and a rough plan.</p>
+        </div>
 
-          <ul class="contact-list">
-            @if (contactInfo?.email) {
-              <li>
-                <a class="contact-item" [href]="'mailto:' + contactInfo!.email">
-                  <span class="contact-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-                  <span class="contact-text">
-                    <span class="contact-label">Email</span>
-                    <span class="contact-value">{{ contactInfo!.email }}</span>
-                  </span>
-                  <i class="bi bi-arrow-up-right contact-arrow" aria-hidden="true"></i>
-                </a>
-              </li>
-            }
-            @if (contactInfo?.phone) {
-              <li>
-                <a class="contact-item" [href]="'tel:' + contactInfo!.phone">
-                  <span class="contact-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
-                  <span class="contact-text">
-                    <span class="contact-label">Phone</span>
-                    <span class="contact-value">{{ contactInfo!.phone }}</span>
-                  </span>
-                  <i class="bi bi-arrow-up-right contact-arrow" aria-hidden="true"></i>
-                </a>
-              </li>
-            }
-            @if (contactInfo?.location) {
-              <li>
-                <div class="contact-item static">
-                  <span class="contact-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                  <span class="contact-text">
-                    <span class="contact-label">Location</span>
-                    <span class="contact-value">{{ contactInfo!.location }}</span>
-                  </span>
-                </div>
-              </li>
-            }
-          </ul>
-
-          @if (profile?.socialLinks?.length) {
-            <div class="social-links">
-              <span class="contact-label">Find me on</span>
-              <div class="social-row">
-                @for (link of profile!.socialLinks; track link.platform) {
-                  @if (link.url) {
-                    <a [href]="link.url" target="_blank" rel="noopener" class="social-link" [attr.aria-label]="link.platform" [title]="link.platform">
-                      <i class="bi" [ngClass]="link.icon"></i>
-                    </a>
-                  }
-                }
+        <ul class="channels">
+          @if (contactInfo?.email) {
+            <li>
+              <a class="channel" [href]="'mailto:' + contactInfo!.email">
+                <span class="channel-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                <span class="channel-text"><small>Email me</small><strong>{{ contactInfo!.email }}</strong></span>
+                <i class="bi bi-arrow-up-right channel-go" aria-hidden="true"></i>
+              </a>
+            </li>
+          }
+          @if (contactInfo?.phone) {
+            <li>
+              <a class="channel" [href]="'tel:' + contactInfo!.phone">
+                <span class="channel-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
+                <span class="channel-text"><small>Call me</small><strong>{{ contactInfo!.phone }}</strong></span>
+                <i class="bi bi-arrow-up-right channel-go" aria-hidden="true"></i>
+              </a>
+            </li>
+          }
+          @if (contactInfo?.location) {
+            <li>
+              <div class="channel static">
+                <span class="channel-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+                <span class="channel-text"><small>Based in</small><strong>{{ contactInfo!.location }}</strong></span>
               </div>
+            </li>
+          }
+        </ul>
+
+        <div class="info-bottom">
+          <div class="steps">
+            <div><span>01</span>Share your idea</div>
+            <div><span>02</span>Quick call</div>
+            <div><span>03</span>Proposal &amp; start</div>
+          </div>
+          @if (profile?.socialLinks?.length) {
+            <div class="social-row">
+              @for (link of profile!.socialLinks; track link.platform) {
+                @if (link.url) {
+                  <a [href]="link.url" target="_blank" rel="noopener" class="social-link" [attr.aria-label]="link.platform" [title]="link.platform">
+                    <i class="bi" [ngClass]="link.icon"></i>
+                  </a>
+                }
+              }
             </div>
           }
-        </aside>
-      </div>
+        </div>
+      </aside>
 
-      <div class="col-lg-7" appScrollAnimate="120">
+      <!-- Form panel -->
+      <div class="form-panel">
         @if (submitted) {
           <div class="success-card" role="status">
             <div class="success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
@@ -84,10 +79,6 @@
           </div>
         } @else {
           <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form" novalidate>
-            <div class="form-head">
-              <h3>Tell me about your project</h3>
-              <p>Fields marked with * are required.</p>
-            </div>
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label" for="contact-name">Your name *</label>
@@ -108,23 +99,30 @@
                   <div class="invalid-feedback">Please enter a valid email</div>
                 }
               </div>
-              <div class="col-md-6">
-                <label class="form-label" for="contact-type">Project type</label>
-                <select id="contact-type" class="form-select" formControlName="projectType">
-                  <option value="">Select project type</option>
-                  @for (type of projectTypes; track type) { <option [value]="type">{{ type }}</option> }
-                </select>
+
+              <div class="col-12">
+                <span class="form-label d-block" id="type-label">What are you building?</span>
+                <div class="choice-group" role="radiogroup" aria-labelledby="type-label">
+                  @for (type of projectTypes; track type) {
+                    <button type="button" class="choice" role="radio" [class.selected]="f['projectType'].value === type"
+                      [attr.aria-checked]="f['projectType'].value === type" (click)="pick('projectType', type)">{{ type }}</button>
+                  }
+                </div>
               </div>
-              <div class="col-md-6">
-                <label class="form-label" for="contact-budget">Budget range</label>
-                <select id="contact-budget" class="form-select" formControlName="budgetRange">
-                  <option value="">Select budget range</option>
-                  @for (range of budgetRanges; track range) { <option [value]="range">{{ range }}</option> }
-                </select>
+
+              <div class="col-12">
+                <span class="form-label d-block" id="budget-label">Budget range</span>
+                <div class="choice-group" role="radiogroup" aria-labelledby="budget-label">
+                  @for (range of budgetRanges; track range) {
+                    <button type="button" class="choice" role="radio" [class.selected]="f['budgetRange'].value === range"
+                      [attr.aria-checked]="f['budgetRange'].value === range" (click)="pick('budgetRange', range)">{{ range }}</button>
+                  }
+                </div>
               </div>
+
               <div class="col-12">
                 <label class="form-label" for="contact-message">Project details *</label>
-                <textarea id="contact-message" class="form-control" formControlName="message" rows="5"
+                <textarea id="contact-message" class="form-control" formControlName="message" rows="4"
                   placeholder="Tell me about your project, goals, and timeline..."
                   [class.is-invalid]="f['message'].touched && f['message'].invalid"></textarea>
                 <div class="d-flex justify-content-between">
@@ -139,14 +137,16 @@
                   <span class="char-count">{{ f['message'].value?.length || 0 }}/2000</span>
                 </div>
               </div>
-              <div class="col-12">
-                <button type="submit" class="btn-primary-custom btn-lg-custom w-100" [disabled]="submitting">
+
+              <div class="col-12 submit-row">
+                <button type="submit" class="btn-primary-custom btn-lg-custom" [disabled]="submitting">
                   @if (submitting) {
                     <span class="spinner-border spinner-border-sm"></span> Sending...
                   } @else {
                     <i class="bi bi-send"></i> Send Message
                   }
                 </button>
+                <span class="privacy-note"><i class="bi bi-shield-check"></i> Your details stay private.</span>
               </div>
             </div>
           </form>

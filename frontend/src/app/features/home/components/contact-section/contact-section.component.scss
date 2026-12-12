@@ -1,81 +1,143 @@
 @import 'variables';
 @import 'mixins';
 
-.contact-info-card, .contact-form, .success-card {
-  @include card-glass;
-  border-radius: $radius-xl;
-  padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+.contact-shell {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  border-radius: $radius-xl + 4;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  @include responsive(lg) { grid-template-columns: 1fr; }
 }
 
-.contact-info-card {
-  height: 100%;
-  display: flex; flex-direction: column;
-  background:
-    radial-gradient(500px circle at 100% 0%, rgba(var(--primary-rgb), 0.12), transparent 50%),
-    var(--card-bg);
-  h3 { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.6rem; }
-  .contact-intro { font-size: 0.95rem; margin-bottom: 1.5rem; }
+// ---------- Info panel ----------
+.info-panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1.75rem;
+  padding: 2.25rem;
+  color: #fff;
+  background: linear-gradient(150deg, #1B1340 0%, #0E1A3A 55%, #062B3A 100%);
+  @include responsive(sm) { padding: 1.5rem; }
+
+  p, small { color: rgba(255, 255, 255, 0.72); }
+}
+
+.info-bg {
+  position: absolute; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: drift 20s ease-in-out infinite; }
+  .orb.a { width: 300px; height: 300px; top: -120px; right: -80px; background: rgba(var(--primary-rgb), 0.6); }
+  .orb.b { width: 260px; height: 260px; bottom: -120px; left: -60px; background: rgba(var(--secondary-rgb), 0.45); animation-delay: -8s; }
 }
 
 .availability {
-  display: inline-flex; align-items: center; gap: 0.55rem; align-self: flex-start;
-  padding: 0.4rem 0.9rem; margin-bottom: 1.5rem;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.85rem; margin-bottom: 1.1rem;
   border-radius: $radius-pill;
-  background: rgba(var(--success-rgb), 0.1);
-  border: 1px solid rgba(var(--success-rgb), 0.25);
-  color: var(--success);
-  font-size: 0.82rem; font-weight: 600;
+  background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #4ADE80; font-size: 0.78rem; font-weight: 600;
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2); }
 }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(var(--success-rgb), 0.2); }
 
-.contact-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.65rem; }
+.info-top {
+  h3 { color: #fff; font-size: clamp(1.4rem, 1.15rem + 0.9vw, 1.85rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 0.65rem; }
+  p { font-size: 0.93rem; margin: 0; }
+}
 
-.contact-item {
-  display: flex; align-items: center; gap: 0.9rem;
-  padding: 0.85rem 1rem;
+.channels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.channel {
+  display: flex; align-items: center; gap: 0.85rem;
+  padding: 0.8rem 0.95rem;
   border-radius: $radius-md;
-  border: 1px solid var(--border-color);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  color: #fff;
   transition: all $transition-fast;
   &:not(.static):hover {
-    border-color: rgba(var(--primary-rgb), 0.4);
-    transform: translateX(3px);
-    color: var(--text-primary);
-    .contact-arrow { opacity: 1; transform: translate(2px, -2px); }
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
+    transform: translateX(4px);
+    .channel-go { opacity: 1; transform: translate(2px, -2px); }
   }
 }
-.contact-icon { @include icon-tile(42px, 11px); font-size: 1.05rem; }
-.contact-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.contact-label { display: block; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
-.contact-value { font-size: 0.93rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.contact-arrow { color: var(--primary-light); opacity: 0; transition: all $transition-fast; }
-
-.social-links {
-  margin-top: auto; padding-top: 1.75rem;
-  .contact-label { margin-bottom: 0.75rem; }
+.channel-icon {
+  width: 40px; height: 40px; flex-shrink: 0; @include flex-center;
+  border-radius: 11px; background: var(--gradient-primary); color: #fff; font-size: 1rem;
 }
-.social-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.channel-text {
+  display: flex; flex-direction: column; min-width: 0; flex: 1;
+  small { font-size: 0.72rem; }
+  strong { color: #fff; font-size: 0.92rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.channel-go { opacity: 0.4; transition: all $transition-fast; }
+
+.info-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+.steps {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+  div {
+    padding: 0.7rem 0.75rem;
+    border-radius: $radius-sm;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    font-size: 0.76rem; font-weight: 600; line-height: 1.35; color: rgba(255, 255, 255, 0.85);
+  }
+  span { display: block; font-family: $font-mono; font-size: 0.68rem; color: #A48BFF; margin-bottom: 0.2rem; }
+}
+
+.social-row { display: flex; gap: 0.5rem; }
 .social-link {
-  width: 44px; height: 44px; @include flex-center;
-  background: var(--surface-bg); border: 1px solid var(--border-color);
-  border-radius: 12px; color: var(--text-secondary); font-size: 1.1rem;
+  width: 40px; height: 40px; @include flex-center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff; font-size: 1rem;
   transition: all $transition-fast;
-  &:hover { background: var(--gradient-primary); color: #fff; border-color: transparent; transform: translateY(-3px); }
+  &:hover { color: #fff; background: var(--gradient-primary); border-color: transparent; transform: translateY(-3px); }
 }
 
-.form-head {
-  margin-bottom: 1.5rem;
-  h3 { font-size: 1.25rem; margin-bottom: 0.25rem; }
-  p { font-size: 0.85rem; margin: 0; color: var(--text-muted); }
+// ---------- Form panel ----------
+.form-panel { padding: 2.25rem; @include responsive(sm) { padding: 1.5rem; } }
+
+.choice-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.choice {
+  height: 36px; padding: 0 0.9rem;
+  border-radius: $radius-pill;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+  font-size: 0.82rem; font-weight: 500;
+  cursor: pointer;
+  transition: all $transition-fast;
+  &:hover { color: var(--text-primary); border-color: var(--border-strong); }
+  &:focus-visible { @include focus-ring; }
+  &.selected {
+    color: var(--primary-light);
+    background: rgba(var(--primary-rgb), 0.1);
+    border-color: rgba(var(--primary-rgb), 0.55);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+  }
 }
 
 .char-count { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem; font-family: $font-mono; }
 
+.submit-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
+  padding-top: 0.5rem;
+  .btn-primary-custom { min-width: 220px; @include responsive(sm) { width: 100%; } }
+}
+.privacy-note { font-size: 0.8rem; color: var(--text-muted); i { color: var(--success); margin-right: 0.25rem; } }
+
 .success-card {
-  text-align: center; height: 100%;
+  height: 100%; min-height: 420px;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 3.5rem 2rem;
+  text-align: center;
   animation: scaleIn 0.4s $ease-out both;
   h3 { margin-bottom: 0.6rem; }
   p { margin-bottom: 1.75rem; max-width: 420px; }
@@ -87,3 +149,5 @@
   background: linear-gradient(135deg, var(--success), #16A34A);
   box-shadow: 0 0 0 10px rgba(var(--success-rgb), 0.12);
 }
+
+@include reduced-motion { .info-bg .orb { animation: none; } }

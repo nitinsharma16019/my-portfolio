@@ -39,6 +39,7 @@ export class HeroMgmtComponent implements OnInit {
             primaryCtaText: h.primaryCta?.text, primaryCtaLink: h.primaryCta?.link,
             secondaryCtaText: h.secondaryCta?.text, secondaryCtaLink: h.secondaryCta?.link,
           });
+          this.techHighlights = Array.isArray(h.techHighlights) ? [...h.techHighlights] : [];
           if (h.heroImage?.url) {
             this.imagePreview = h.heroImage.url;
             this.imageData = { url: h.heroImage.url, publicId: h.heroImage.publicId || '' };
@@ -88,6 +89,24 @@ export class HeroMgmtComponent implements OnInit {
 
   removeImage(): void { this.imagePreview = ''; this.imageData = null; this.imageDirty = true; }
 
+  // ---- Tech highlights (first item = "Core stack" chip on the site) ----
+  techHighlights: string[] = [];
+
+  addHighlight(value: string): void {
+    const v = (value || '').trim();
+    if (v && !this.techHighlights.some((t) => t.toLowerCase() === v.toLowerCase())) this.techHighlights.push(v);
+  }
+
+  removeHighlight(i: number): void {
+    this.techHighlights.splice(i, 1);
+  }
+
+  makePrimary(i: number): void {
+    if (i <= 0) return;
+    const [item] = this.techHighlights.splice(i, 1);
+    this.techHighlights.unshift(item);
+  }
+
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.saving = true;
@@ -97,6 +116,7 @@ export class HeroMgmtComponent implements OnInit {
       primaryCta: { text: v.primaryCtaText, link: v.primaryCtaLink },
       secondaryCta: { text: v.secondaryCtaText, link: v.secondaryCtaLink },
       heroImage: this.imageData || { url: '', publicId: '' },
+      techHighlights: this.techHighlights,
     };
     this.admin.updateHero(data).subscribe({
       next: () => { this.toast.success('Hero updated'); this.saving = false; this.imageDirty = false; },

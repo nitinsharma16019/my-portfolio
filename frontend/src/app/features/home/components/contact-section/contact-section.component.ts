@@ -63,5 +63,12 @@ export class ContactSectionComponent implements OnInit {
     });
   }
 
+  /** Chip selector for optional fields — clicking the selected chip clears it. */
+  pick(control: 'projectType' | 'budgetRange', value: string): void {
+    const c = this.contactForm.get(control);
+    c?.setValue(c.value === value ? '' : value);
+    c?.markAsDirty();
+  }
+
   get f() { return this.contactForm.controls; }
 }

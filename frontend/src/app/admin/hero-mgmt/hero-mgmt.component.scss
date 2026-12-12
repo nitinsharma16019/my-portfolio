@@ -47,3 +47,9 @@
   border: 1px solid var(--border-strong); font-size: 0.74rem; font-weight: 600; color: var(--text-primary);
   &.primary { background: var(--gradient-primary); color: #fff; border-color: transparent; }
 }
+
+.primary-tag {
+  background: var(--gradient-primary) !important; color: #fff !important; border-color: transparent !important;
+  button { color: rgba(255, 255, 255, 0.8) !important; }
+}
+.star-btn { font-size: 0.7rem !important; }

@@ -57,6 +57,27 @@
         </section>
 
         <section class="admin-card">
+          <h2 class="form-section-title"><i class="bi bi-stack"></i> Tech highlights</h2>
+          <p class="form-hint mt-2 mb-3">The first item is shown as <strong>Core stack</strong> on the hero; all items scroll in the “Tech I work with” strip and rotate in “Currently building with”.</p>
+          <div class="tech-input-row">
+            <input class="form-control" #hlInput placeholder="Add a technology and press Enter" aria-label="Add technology"
+              (keydown.enter)="$event.preventDefault(); addHighlight(hlInput.value); hlInput.value=''" />
+            <button type="button" class="btn btn-outline-primary" (click)="addHighlight(hlInput.value); hlInput.value=''">Add</button>
+          </div>
+          <div class="tech-tags">
+            @for (t of techHighlights; track t; let i = $index) {
+              <span class="tech-tag" [class.primary-tag]="i === 0">
+                @if (i === 0) { <i class="bi bi-lightning-charge-fill" title="Core stack"></i> }
+                @else { <button type="button" class="star-btn" (click)="makePrimary(i)" title="Make core stack" [attr.aria-label]="'Make ' + t + ' the core stack'"><i class="bi bi-star"></i></button> }
+                {{ t }}
+                <button type="button" (click)="removeHighlight(i)" [attr.aria-label]="'Remove ' + t">&times;</button>
+              </span>
+            }
+            @if (!techHighlights.length) { <span class="form-hint m-0">No technologies added yet.</span> }
+          </div>
+        </section>
+
+        <section class="admin-card">
           <h2 class="form-section-title"><i class="bi bi-cursor"></i> Call-to-action buttons</h2>
           <div class="row g-3 mt-1">
             <div class="col-md-6"><label class="form-label" for="h-p-text">Primary button text</label><input id="h-p-text" class="form-control" formControlName="primaryCtaText" /></div>

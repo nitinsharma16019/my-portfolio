@@ -1,56 +1,95 @@
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container">
     @if (about) {
-      <div class="row align-items-center g-5">
-        <div class="col-lg-5" appScrollAnimate>
-          <div class="about-image-wrapper">
-            <div class="about-decoration" aria-hidden="true"></div>
+      <div class="section-header" appScrollAnimate>
+        <span class="eyebrow"><i class="bi bi-person"></i> About</span>
+        <h2 class="section-title" id="about-title">{{ titleLead }} <span class="gradient-text">{{ titleAccent }}</span></h2>
+      </div>
+
+      <div class="about-bento">
+        <!-- Profile card -->
+        <aside class="bento-card profile-card" appScrollAnimate>
+          <div class="profile-glow" aria-hidden="true"></div>
+          <div class="avatar-ring">
             @if (about.profileImage?.url) {
-              <img [src]="about.profileImage.url" [alt]="profile?.name || 'Profile photo'" class="about-image" loading="lazy" decoding="async" width="480" height="560" />
+              <img [src]="about.profileImage.url" [alt]="profile?.name || 'Profile photo'" class="avatar" loading="lazy" decoding="async" width="148" height="148" />
             } @else {
-              <div class="about-placeholder" aria-hidden="true"><i class="bi bi-person-fill"></i></div>
+              <div class="avatar avatar-fallback" aria-hidden="true">{{ initials }}</div>
             }
-            @if (profile?.name) {
-              <div class="about-card">
-                <strong>{{ profile!.name }}</strong>
-                <span>{{ profile!.title }}</span>
-                @if (profile!.location) { <span class="about-loc"><i class="bi bi-geo-alt"></i> {{ profile!.location }}</span> }
-              </div>
+            @if (contactInfo?.availabilityStatus) { <span class="avatar-status" [title]="contactInfo!.availabilityStatus" aria-hidden="true"></span> }
+          </div>
+
+          <h3 class="profile-name">{{ profile?.name || 'Nitin Sharma' }}</h3>
+          <p class="profile-title">{{ profile?.title || 'Fullstack Developer' }}</p>
+
+          @if (contactInfo?.availabilityStatus) {
+            <span class="availability"><span class="dot" aria-hidden="true"></span>{{ contactInfo!.availabilityStatus }}</span>
+          }
+
+          <ul class="profile-facts">
+            @if (profile?.location || contactInfo?.location) {
+              <li><i class="bi bi-geo-alt"></i><span>{{ profile?.location || contactInfo?.location }}</span></li>
+            }
+            @if (profile?.email) {
+              <li><i class="bi bi-envelope"></i><a [href]="'mailto:' + profile!.email">{{ profile!.email }}</a></li>
+            }
+            @if (yearsExperience) {
+              <li><i class="bi bi-briefcase"></i><span>{{ yearsExperience }}+ years of experience</span></li>
+            }
+          </ul>
+
+          <div class="profile-actions">
+            <a href="#contact" class="btn-primary-custom btn-sm-custom" (click)="scrollTo('#contact', $event)">Work with me <i class="bi bi-arrow-right"></i></a>
+            @if (profile?.resumeFile?.url) {
+              <a [href]="profile!.resumeFile.url" target="_blank" rel="noopener" class="btn-outline-custom btn-sm-custom" aria-label="Download resume">
+                <i class="bi bi-download"></i> CV
+              </a>
             }
           </div>
-        </div>
-        <div class="col-lg-7" appScrollAnimate="120">
-          <div class="about-content">
-            <span class="eyebrow"><i class="bi bi-person"></i> About</span>
-            <h2 class="section-title" id="about-title">{{ titleLead }} <span class="gradient-text">{{ titleAccent }}</span></h2>
-            <div class="about-text">
-              @for (paragraph of paragraphs; track $index) {
-                <p>{{ paragraph }}</p>
-              }
-            </div>
-            @if (about.highlights?.length) {
-              <div class="about-highlights">
-                @for (h of about.highlights; track h.title) {
-                  <div class="highlight-item">
-                    <div class="highlight-icon" aria-hidden="true"><i class="bi" [ngClass]="h.icon"></i></div>
-                    <div>
-                      <h3>{{ h.title }}</h3>
-                      <p>{{ h.description }}</p>
-                    </div>
-                  </div>
+
+          @if (profile?.socialLinks?.length) {
+            <div class="profile-socials">
+              @for (link of profile!.socialLinks; track link.platform) {
+                @if (link.url) {
+                  <a [href]="link.url" target="_blank" rel="noopener" [attr.aria-label]="link.platform" [title]="link.platform"><i class="bi" [ngClass]="link.icon"></i></a>
                 }
-              </div>
-            }
-            <div class="about-actions">
-              <a href="#contact" class="btn-primary-custom" (click)="scrollTo('#contact', $event)">Work with me <i class="bi bi-arrow-right"></i></a>
-              @if (profile?.resumeFile?.url) {
-                <a [href]="profile!.resumeFile.url" target="_blank" rel="noopener" class="btn-outline-custom">
-                  <i class="bi bi-file-earmark-arrow-down"></i> Download Resume
-                </a>
               }
             </div>
+          }
+        </aside>
+
+        <!-- Bio -->
+        <article class="bento-card bio-card" appScrollAnimate="100">
+          <span class="card-label"><i class="bi bi-quote"></i> My story</span>
+          @if (paragraphs.length) {
+            <p class="bio-lead">{{ paragraphs[0] }}</p>
+          }
+          <div class="bio-rest" [class.open]="expanded">
+            @for (paragraph of paragraphs.slice(1); track $index) {
+              <p>{{ paragraph }}</p>
+            }
           </div>
-        </div>
+          @if (paragraphs.length > 2) {
+            <button type="button" class="read-more" (click)="expanded = !expanded" [attr.aria-expanded]="expanded">
+              {{ expanded ? 'Show less' : 'Read more' }} <i class="bi" [class.bi-chevron-down]="!expanded" [class.bi-chevron-up]="expanded"></i>
+            </button>
+          }
+        </article>
+
+        <!-- Highlights -->
+        @if (about.highlights?.length) {
+          <div class="highlights" appScrollAnimate="180">
+            @for (h of about.highlights; track h.title) {
+              <div class="bento-card highlight-item">
+                <div class="highlight-icon" aria-hidden="true"><i class="bi" [ngClass]="h.icon"></i></div>
+                <div>
+                  <h4>{{ h.title }}</h4>
+                  <p>{{ h.description }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        }
       </div>
     }
   </div>

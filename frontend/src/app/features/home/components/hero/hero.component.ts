@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollAnimateDirective } from '../../../../shared/directives/scroll-animate.directive';
 import { PortfolioService } from '../../services/portfolio.service';
@@ -11,12 +11,23 @@ import { ContactInfo, Hero, Profile } from '../../../../core/models';
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss',
 })
-export class HeroComponent implements OnInit {
+export class HeroComponent implements OnInit, OnDestroy {
   hero: Hero | null = null;
   profile: Profile | null = null;
   contactInfo: ContactInfo | null = null;
   loading = true;
   yearsExperience = 0;
+  projectCount = 0;
+  techCount = 0;
+
+  /** Rotating "Currently building with …" word */
+  rotatingTech = '';
+  private rotIndex = 0;
+  private rotTimer: any;
+
+  /** Subtle 3D tilt of the visual following the pointer */
+  tilt = '';
+  private reduceMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   /** Heading split so the last words can carry the accent gradient. */
   headingLead = '';
@@ -40,6 +51,7 @@ export class HeroComponent implements OnInit {
       next: (h) => {
         this.hero = h;
         this.splitHeading(h?.heading || '');
+        this.startRotator();
         this.loading = false;
       },
       error: () => { this.loading = false; },
@@ -55,6 +67,39 @@ export class HeroComponent implements OnInit {
       },
       error: () => {},
     });
+    this.portfolioService.getProjects().subscribe({ next: (p) => (this.projectCount = p?.length || 0), error: () => {} });
+    this.portfolioService.getSkills().subscribe({
+      next: (cats) => (this.techCount = (cats || []).reduce((n, c) => n + (c.skills?.length || 0), 0)),
+      error: () => {},
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.rotTimer) clearInterval(this.rotTimer);
+  }
+
+  private startRotator(): void {
+    const items = this.hero?.techHighlights || [];
+    if (!items.length) return;
+    this.rotatingTech = items[0];
+    if (this.reduceMotion || items.length < 2) return;
+    this.rotTimer = setInterval(() => {
+      this.rotIndex = (this.rotIndex + 1) % items.length;
+      this.rotatingTech = items[this.rotIndex];
+    }, 2200);
+  }
+
+  onTilt(event: MouseEvent): void {
+    if (this.reduceMotion) return;
+    const el = event.currentTarget as HTMLElement;
+    const r = el.getBoundingClientRect();
+    const x = (event.clientX - r.left) / r.width - 0.5;
+    const y = (event.clientY - r.top) / r.height - 0.5;
+    this.tilt = `perspective(1200px) rotateY(${(x * 8).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
+  }
+
+  resetTilt(): void {
+    this.tilt = '';
   }
 
   private splitHeading(heading: string): void {

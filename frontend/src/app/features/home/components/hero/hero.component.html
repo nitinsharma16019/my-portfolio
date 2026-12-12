@@ -10,16 +10,27 @@
   <div class="container hero-container">
     @if (hero) {
       <div class="row align-items-center g-5">
-        <div class="col-lg-7">
+        <!-- Copy -->
+        <div class="col-lg-6">
           <div class="hero-content">
             <div class="hero-badge" appScrollAnimate>
               <span class="status-dot" aria-hidden="true"><span></span></span>
-              <span>{{ hero.subheading || contactInfo?.availabilityStatus || 'Available for new projects' }}</span>
+              <span>{{ contactInfo?.availabilityStatus || 'Available for new projects' }}</span>
+              @if (hero.subheading) { <span class="badge-sep" aria-hidden="true"></span><span class="badge-role">{{ hero.subheading }}</span> }
             </div>
 
             <h1 class="hero-heading" id="hero-heading" appScrollAnimate="80">
               {{ headingLead }} <span class="gradient-text">{{ headingAccent }}</span>
             </h1>
+
+            @if (hero.techHighlights?.length) {
+              <p class="hero-rotator" appScrollAnimate="120">
+                <span class="rot-label">Currently building with</span>
+                <span class="rot-window">
+                  @for (tech of [rotatingTech]; track tech) { <span class="rot-word">{{ tech }}</span> }
+                </span>
+              </p>
+            }
 
             <p class="hero-description" appScrollAnimate="160">{{ hero.description }}</p>
 
@@ -32,7 +43,12 @@
               </a>
             </div>
 
-            <div class="hero-meta" appScrollAnimate="320">
+            <div class="hero-proof" appScrollAnimate="320">
+              <div class="proof-stats">
+                @if (yearsExperience) { <div><strong>{{ yearsExperience }}+</strong><span>Years</span></div> }
+                @if (projectCount) { <div><strong>{{ projectCount }}</strong><span>Projects</span></div> }
+                @if (techCount) { <div><strong>{{ techCount }}+</strong><span>Technologies</span></div> }
+              </div>
               @if (profile?.socialLinks?.length) {
                 <div class="hero-socials">
                   @for (link of profile!.socialLinks; track link.platform) {
@@ -44,46 +60,52 @@
                   }
                 </div>
               }
-              @if (profile?.location) {
-                <span class="hero-location"><i class="bi bi-geo-alt"></i> {{ profile!.location }}</span>
-              }
             </div>
           </div>
         </div>
 
-        <div class="col-lg-5 d-none d-lg-block">
-          <div class="hero-visual" appScrollAnimate="200">
-            @if (hero.heroImage?.url) {
-              <div class="portrait-frame">
-                <div class="portrait-glow" aria-hidden="true"></div>
-                <img class="hero-image" [src]="hero.heroImage.url" [alt]="profile?.name || hero.heading"
-                  width="520" height="520" fetchpriority="high" />
-              </div>
-            } @else {
-              <div class="visual-card">
-                <div class="code-header">
-                  <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-                  <span class="code-file">developer.ts</span>
-                </div>
-                <pre class="code-content"><code><span class="keyword">const</span> <span class="variable">developer</span> = {{ '{' }}
+        <!-- Visual -->
+        <div class="col-lg-6 d-none d-lg-block">
+          <div class="hero-visual" appScrollAnimate="200" (mousemove)="onTilt($event)" (mouseleave)="resetTilt()">
+            <div class="visual-tilt" [style.transform]="tilt">
+              <div class="frame">
+                <div class="frame-border" aria-hidden="true"></div>
+                @if (hero.heroImage?.url) {
+                  <img class="hero-image" [src]="hero.heroImage.url" [alt]="profile?.name || hero.heading"
+                    width="560" height="560" fetchpriority="high" />
+                } @else {
+                  <div class="code-card">
+                    <div class="code-header">
+                      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                      <span class="code-file">developer.ts</span>
+                    </div>
+                    <pre class="code-content"><code><span class="keyword">const</span> <span class="variable">developer</span> = {{ '{' }}
   <span class="key">name</span>: <span class="string">"{{ profile?.name || 'Nitin Sharma' }}"</span>,
   <span class="key">role</span>: <span class="string">"{{ profile?.title || 'Fullstack Developer' }}"</span>,
   <span class="key">stack</span>: [{{ codeStack }}],
   <span class="key">available</span>: <span class="boolean">true</span>
 {{ '}' }};</code></pre>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (yearsExperience) {
+              <div class="float-chip chip-exp">
+                <span class="chip-icon warm"><i class="bi bi-award-fill"></i></span>
+                <span><small>Experience</small>{{ yearsExperience }}+ years</span>
               </div>
             }
-
             @if (hero.techHighlights?.length) {
-              <div class="float-chip chip-a">
+              <div class="float-chip chip-stack">
                 <span class="chip-icon"><i class="bi bi-lightning-charge-fill"></i></span>
                 <span><small>Core stack</small>{{ hero.techHighlights[0] }}</span>
               </div>
             }
-            @if (yearsExperience) {
-              <div class="float-chip chip-b">
-                <span class="chip-icon alt"><i class="bi bi-award-fill"></i></span>
-                <span><small>Experience</small>{{ yearsExperience }}+ years</span>
+            @if (projectCount) {
+              <div class="float-chip chip-projects">
+                <span class="chip-icon cool"><i class="bi bi-rocket-takeoff-fill"></i></span>
+                <span><small>Shipped</small>{{ projectCount }} projects</span>
               </div>
             }
           </div>
@@ -105,14 +127,10 @@
     } @else if (loading) {
       <div class="hero-skeleton" aria-hidden="true">
         <div class="skeleton" style="width: 220px; height: 34px; border-radius: 999px;"></div>
-        <div class="skeleton" style="width: 85%; height: 64px; margin-top: 1.5rem;"></div>
-        <div class="skeleton" style="width: 60%; height: 64px; margin-top: 0.75rem;"></div>
+        <div class="skeleton" style="width: 85%; height: 56px; margin-top: 1.5rem;"></div>
+        <div class="skeleton" style="width: 60%; height: 56px; margin-top: 0.75rem;"></div>
         <div class="skeleton" style="width: 50%; height: 20px; margin-top: 1.5rem;"></div>
       </div>
     }
   </div>
-
-  <a class="scroll-cue" href="#stats" (click)="scrollTo('#stats', $event)" aria-label="Scroll to next section">
-    <span></span>
-  </a>
 </section>

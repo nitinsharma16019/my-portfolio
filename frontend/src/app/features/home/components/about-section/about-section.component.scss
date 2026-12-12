@@ -1,76 +1,167 @@
 @import 'variables';
 @import 'mixins';
 
-.about-image-wrapper {
+.about-bento {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  grid-template-areas:
+    'profile bio'
+    'profile highlights';
+  gap: 1.25rem;
+  @include responsive(lg) {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'profile' 'bio' 'highlights';
+  }
+}
+
+.bento-card {
   position: relative;
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 0 0 2rem 0;
-}
-
-.about-decoration {
-  position: absolute; inset: 1.5rem -1.5rem 0.5rem 1.5rem;
   border-radius: $radius-xl;
-  border: 1px solid var(--border-strong);
-  background:
-    radial-gradient(circle at 80% 20%, rgba(var(--primary-rgb), 0.25), transparent 60%),
-    radial-gradient(circle at 10% 90%, rgba(var(--secondary-rgb), 0.18), transparent 55%);
-  z-index: 0;
-  @include responsive(sm) { inset: 1rem -0.5rem 0.5rem 1rem; }
-}
-
-.about-image, .about-placeholder {
-  position: relative; z-index: 1;
-  width: 100%; height: auto;
-  aspect-ratio: 6 / 7;
-  object-fit: cover;
-  border-radius: $radius-xl;
+  background: var(--card-bg);
   border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-sm);
 }
 
-.about-placeholder {
-  @include flex-center;
+// ---------- Profile ----------
+.profile-card {
+  grid-area: profile;
+  overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 2rem 1.5rem 1.5rem;
+}
+
+.profile-glow {
+  position: absolute; z-index: -1; inset: 0 0 auto 0; height: 150px;
+  background:
+    radial-gradient(260px circle at 50% 0%, rgba(var(--primary-rgb), 0.28), transparent 70%),
+    radial-gradient(200px circle at 90% 10%, rgba(var(--secondary-rgb), 0.18), transparent 70%);
+}
+
+.avatar-ring {
+  position: relative;
+  width: 132px; height: 132px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  box-shadow: 0 18px 40px -18px rgba(var(--primary-rgb), 0.8);
+  margin-bottom: 1.1rem;
+}
+.avatar {
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  object-fit: cover; object-position: top center;
+  border: 4px solid var(--card-bg);
   background: var(--surface-bg);
-  i { font-size: 6rem; color: var(--text-muted); }
+}
+.avatar-fallback {
+  @include flex-center;
+  font-family: $font-display; font-size: 2.25rem; font-weight: 800; color: var(--text-primary);
+}
+.avatar-status {
+  position: absolute; right: 8px; bottom: 8px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--success);
+  border: 3px solid var(--card-bg);
 }
 
-.about-card {
-  position: absolute; z-index: 2; left: -1rem; bottom: 0;
-  display: flex; flex-direction: column; gap: 0.1rem;
-  padding: 0.95rem 1.2rem;
-  border-radius: $radius-md;
-  background: var(--glass-bg);
-  border: 1px solid var(--border-strong);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow-md);
-  strong { font-family: $font-display; font-size: 1rem; }
-  span { font-size: 0.8rem; color: var(--text-secondary); }
-  .about-loc { color: var(--text-muted); margin-top: 0.15rem; }
-  @include responsive(sm) { left: 0.5rem; }
+.profile-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 0.2rem; }
+.profile-title { font-size: 0.86rem; margin: 0 0 0.9rem; color: var(--text-secondary); }
+
+.availability {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.3rem 0.75rem; margin-bottom: 1.1rem;
+  border-radius: $radius-pill;
+  background: rgba(var(--success-rgb), 0.1); border: 1px solid rgba(var(--success-rgb), 0.25);
+  color: var(--success); font-size: 0.75rem; font-weight: 600;
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 }
 
-.about-content .eyebrow { margin-bottom: 1.25rem; }
+.profile-facts {
+  list-style: none; margin: 0 0 1.25rem; padding: 0.9rem 0 0;
+  width: 100%;
+  border-top: 1px dashed var(--border-color);
+  display: flex; flex-direction: column; gap: 0.55rem;
+  text-align: left;
+  li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.84rem; color: var(--text-secondary); min-width: 0; }
+  i { width: 28px; height: 28px; flex-shrink: 0; @include flex-center; border-radius: 8px; background: var(--surface-bg); color: var(--primary-light); font-size: 0.85rem; }
+  a, span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  a { color: var(--text-secondary); &:hover { color: var(--primary-light); } }
+}
 
-.about-text p { font-size: 1.02rem; margin-bottom: 1.1rem; }
+.profile-actions {
+  display: flex; gap: 0.5rem; width: 100%;
+  a:first-child { flex: 1; }
+}
 
-.about-highlights {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem;
-  margin: 2rem 0;
-  @include responsive(sm) { grid-template-columns: 1fr; }
+.profile-socials {
+  display: flex; justify-content: center; gap: 0.4rem;
+  margin-top: 1rem;
+  a {
+    width: 36px; height: 36px; @include flex-center;
+    border-radius: 10px; border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    transition: all $transition-fast;
+    &:hover { color: #fff; background: var(--gradient-primary); border-color: transparent; transform: translateY(-2px); }
+  }
+}
+
+// ---------- Bio ----------
+.bio-card {
+  grid-area: bio;
+  padding: 1.75rem 2rem;
+  @include responsive(sm) { padding: 1.35rem; }
+}
+
+.card-label {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.9rem;
+  i { color: var(--primary-light); font-size: 1rem; }
+}
+
+.bio-lead {
+  font-family: $font-display;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+  font-weight: 600; line-height: 1.6; letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 0.9rem;
+}
+
+.bio-rest {
+  p { font-size: 0.95rem; margin-bottom: 0.85rem; &:last-child { margin-bottom: 0; } }
+  // Collapsed: show the first extra paragraph, fade out the rest
+  &:not(.open) {
+    max-height: 5.4em; overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+}
+
+.read-more {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  margin-top: 0.75rem; padding: 0;
+  border: none; background: none;
+  color: var(--primary-light); font-size: 0.86rem; font-weight: 600; cursor: pointer;
+  &:hover { color: var(--primary); }
+  &:focus-visible { @include focus-ring; }
+}
+
+// ---------- Highlights ----------
+.highlights {
+  grid-area: highlights;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem;
+  @include responsive(sm) { grid-template-columns: 1fr; gap: 0.75rem; }
 }
 
 .highlight-item {
-  display: flex; gap: 0.85rem; align-items: flex-start;
-  padding: 1rem;
-  border-radius: $radius-md;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  transition: border-color $transition-normal, transform $transition-normal;
-  &:hover { border-color: rgba(var(--primary-rgb), 0.35); transform: translateY(-2px); }
-  h3 { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.2rem; }
-  p { font-size: 0.84rem; margin: 0; line-height: 1.55; }
+  display: flex; gap: 0.9rem; align-items: flex-start;
+  padding: 1.1rem 1.2rem;
+  border-radius: $radius-lg;
+  transition: border-color $transition-normal, transform $transition-normal, box-shadow $transition-normal;
+  &:hover { border-color: rgba(var(--primary-rgb), 0.35); transform: translateY(-3px); box-shadow: var(--shadow-md);
+    .highlight-icon { background: var(--gradient-primary); color: #fff; border-color: transparent; } }
+  h4 { font-size: 0.95rem; font-weight: 700; margin: 0 0 0.2rem; }
+  p { font-size: 0.83rem; margin: 0; line-height: 1.55; }
 }
-.highlight-icon { @include icon-tile(40px, 11px); font-size: 1rem; }
-
-.about-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.highlight-icon { @include icon-tile(42px, 12px); font-size: 1.05rem; transition: all $transition-normal; }

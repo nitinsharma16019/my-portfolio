@@ -7,48 +7,80 @@
     </div>
 
     @if (loading) {
-      <div class="timeline">
-        @for (i of [1,2]; track i) { <div class="skeleton" style="height: 200px; margin-bottom: 1.5rem;"></div> }
-      </div>
-    } @else {
-      <ol class="timeline">
-        @for (exp of experiences; track exp._id; let i = $index) {
-          <li class="timeline-item" [appScrollAnimate]="i * 60">
-            <div class="timeline-rail" aria-hidden="true">
-              <span class="timeline-dot" [class.current]="exp.isCurrent"></span>
-            </div>
-            <div class="timeline-period">
-              <span class="period-dates">{{ formatDate(exp.startDate) }} — {{ exp.isCurrent ? 'Present' : formatDate(exp.endDate) }}</span>
-              <span class="period-duration">{{ duration(exp) }}</span>
-            </div>
-            <article class="timeline-card" [class.current]="exp.isCurrent">
-              <header class="timeline-header">
-                <div class="company-mark" aria-hidden="true">{{ exp.company.charAt(0) }}</div>
-                <div class="flex-grow-1">
-                  <h3 class="timeline-position">{{ exp.position }}</h3>
-                  <p class="timeline-company">{{ exp.company }}</p>
+      <div class="skeleton" style="height: 440px; border-radius: 28px;"></div>
+    } @else if (experiences.length) {
+      <div class="xp" appScrollAnimate>
+        <!-- Role list (vertical timeline on desktop, horizontal tabs on mobile) -->
+        <div class="xp-rail" role="tablist" aria-label="Roles" aria-orientation="vertical" (keydown)="onRailKey($event)">
+          @for (exp of experiences; track exp._id; let i = $index) {
+            <button type="button" class="xp-tab" role="tab" [id]="'xp-tab-' + i"
+              [class.active]="active === i" [class.current]="exp.isCurrent"
+              [attr.aria-selected]="active === i" aria-controls="xp-panel" [attr.tabindex]="active === i ? 0 : -1"
+              (click)="select(i)">
+              <span class="xp-dot" aria-hidden="true"></span>
+              <span class="xp-mark" aria-hidden="true">{{ initials(exp.company) }}</span>
+              <span class="xp-tab-text">
+                <span class="xp-tab-role">{{ exp.position }}</span>
+                <span class="xp-tab-company">{{ exp.company }}</span>
+                <span class="xp-tab-date">{{ year(exp.startDate) }} — {{ exp.isCurrent ? 'Now' : year(exp.endDate) }}</span>
+              </span>
+            </button>
+          }
+          <div class="xp-summary">
+            <div><strong>{{ totalYears }}+</strong><span>years</span></div>
+            <div><strong>{{ companyCount }}</strong><span>{{ companyCount === 1 ? 'company' : 'companies' }}</span></div>
+            <div><strong>{{ experiences.length }}</strong><span>roles</span></div>
+          </div>
+        </div>
+
+        <!-- Detail panel -->
+        @if (current; as exp) {
+          @for (key of [renderKey]; track key) {
+            <article class="xp-panel" id="xp-panel" role="tabpanel" [attr.aria-labelledby]="'xp-tab-' + active">
+              <div class="panel-glow" aria-hidden="true"></div>
+
+              <header class="xp-head">
+                <div class="xp-logo" aria-hidden="true">{{ initials(exp.company) }}</div>
+                <div class="xp-head-text">
+                  <h3>{{ exp.position }}</h3>
+                  <p class="xp-company">{{ exp.company }}</p>
                 </div>
                 @if (exp.isCurrent) {
-                  <span class="current-badge"><span class="pulse" aria-hidden="true"></span> Current</span>
+                  <span class="current-badge"><span class="pulse" aria-hidden="true"></span> Current role</span>
                 }
               </header>
+
+              <div class="xp-meta">
+                <span><i class="bi bi-calendar3"></i> {{ formatDate(exp.startDate) }} — {{ exp.isCurrent ? 'Present' : formatDate(exp.endDate) }}</span>
+                @if (duration(exp)) { <span><i class="bi bi-hourglass-split"></i> {{ duration(exp) }}</span> }
+                @if (exp.responsibilities?.length) { <span><i class="bi bi-list-check"></i> {{ exp.responsibilities.length }} key contributions</span> }
+              </div>
+
               @if (exp.description) {
-                <p class="timeline-desc">{{ exp.description }}</p>
+                <p class="xp-desc">{{ exp.description }}</p>
               }
+
               @if (exp.responsibilities?.length) {
-                <ul class="timeline-responsibilities">
-                  @for (r of exp.responsibilities; track r) { <li>{{ r }}</li> }
+                <ul class="xp-list">
+                  @for (r of exp.responsibilities; track r; let j = $index) {
+                    <li [style.animation-delay.ms]="j * 50">
+                      <span class="check" aria-hidden="true"><i class="bi bi-check2"></i></span>
+                      <span>{{ r }}</span>
+                    </li>
+                  }
                 </ul>
               }
+
               @if (exp.technologies?.length) {
-                <div class="timeline-tech">
-                  @for (tech of exp.technologies; track tech) { <span class="tech-badge">{{ tech }}</span> }
-                </div>
+                <footer class="xp-tech">
+                  <span class="xp-tech-label">Stack</span>
+                  @for (tech of exp.technologies; track tech) { <span class="tech-chip">{{ tech }}</span> }
+                </footer>
               }
             </article>
-          </li>
+          }
         }
-      </ol>
+      </div>
     }
   </div>
 </section>
