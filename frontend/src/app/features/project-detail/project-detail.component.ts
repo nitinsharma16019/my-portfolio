@@ -38,6 +38,7 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
           this.loading = false;
           if (p) {
             this.seo.setProjectPage(p.title, p.shortDescription || p.fullDescription || '', p.thumbnail?.url || undefined);
+          this.seo.setProjectData(p);
             this.buildImageList(p);
             if (this.allImages.length > 1) this.startAutoplay();
           }
@@ -50,7 +51,18 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Text before an em/en dash, e.g. "AstroPill — Real-Time…" → "AstroPill". */
+  get shortTitle(): string {
+    return (this.project?.title || '').split(/\s+[—–-]\s+/)[0];
+  }
+
+  get monogram(): string {
+    const words = this.shortTitle.split(/[\s&-]+/).filter((w) => /[A-Za-z]/.test(w));
+    return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase() || 'P';
+  }
+
   ngOnDestroy(): void {
+    this.seo.clearJsonLd('project');
     if (this.carouselTimer) clearInterval(this.carouselTimer);
   }
 

@@ -58,6 +58,10 @@ export const routes: Routes = [
         loadComponent: () => import('./admin/projects-mgmt/projects-mgmt.component').then((m) => m.ProjectsMgmtComponent),
       },
       {
+        path: 'education',
+        loadComponent: () => import('./admin/credentials-mgmt/credentials-mgmt.component').then((m) => m.CredentialsMgmtComponent),
+      },
+      {
         path: 'testimonials',
         loadComponent: () => import('./admin/testimonials-mgmt/testimonials-mgmt.component').then((m) => m.TestimonialsMgmtComponent),
       },

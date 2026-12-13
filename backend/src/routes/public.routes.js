@@ -12,6 +12,7 @@ const experienceController = require('../controllers/experience.controller');
 const projectController = require('../controllers/project.controller');
 const testimonialController = require('../controllers/testimonial.controller');
 const contactController = require('../controllers/contact.controller');
+const credentialController = require('../controllers/credential.controller');
 
 // Profile & Hero
 router.get('/profile', profileController.get);
@@ -33,6 +34,9 @@ router.get('/projects/:slug', projectController.getBySlug);
 
 // Testimonials
 router.get('/testimonials', testimonialController.getPublic);
+
+// Education & achievements
+router.get('/credentials', credentialController.getPublic);
 
 // Contact
 router.get('/contact-info', contactController.getContactInfo);

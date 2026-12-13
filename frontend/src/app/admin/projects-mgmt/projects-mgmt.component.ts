@@ -45,13 +45,21 @@ export class ProjectsMgmtComponent implements OnInit {
     this.form = this.fb.group({
       title: ['', Validators.required], slug: ['', Validators.required],
       shortDescription: [''], fullDescription: [''], problem: [''], solution: [''], myContribution: [''],
+      role: [''],
+      liveUrl: ['', Validators.pattern(/^$|^https?:\/\/.+/i)],
+      githubUrl: ['', Validators.pattern(/^$|^https?:\/\/.+/i)],
       category: [''], isFeatured: [false], isActive: [true],
-      technologies: this.fb.array([]), features: this.fb.array([]),
+      technologies: this.fb.array([]), features: this.fb.array([]), challenges: this.fb.array([]),
     });
   }
 
   get techArray(): FormArray { return this.form.get('technologies') as FormArray; }
   get featArray(): FormArray { return this.form.get('features') as FormArray; }
+  get challengeArray(): FormArray { return this.form.get('challenges') as FormArray; }
+
+  addChallenge(title = '', solution = ''): void {
+    this.challengeArray.push(this.fb.group({ title: [title], solution: [solution] }));
+  }
 
   addTech(v: string): void { if (v.trim()) this.techArray.push(this.fb.control(v.trim())); }
 
@@ -59,8 +67,8 @@ export class ProjectsMgmtComponent implements OnInit {
 
   openCreate(): void {
     this.editingId = null;
-    this.form.reset({ isActive: true, isFeatured: false });
-    this.techArray.clear(); this.featArray.clear();
+    this.form.reset({ isActive: true, isFeatured: false, role: '', liveUrl: '', githubUrl: '' });
+    this.techArray.clear(); this.featArray.clear(); this.challengeArray.clear();
     this.thumbnailPreview = ''; this.thumbnailData = null;
     this.galleryImages = [];
     this.editing = true;
@@ -69,9 +77,10 @@ export class ProjectsMgmtComponent implements OnInit {
   openEdit(p: Project): void {
     this.editingId = p._id!;
     this.form.patchValue({ ...p, category: (p.category as any)?._id || '' });
-    this.techArray.clear(); this.featArray.clear();
+    this.techArray.clear(); this.featArray.clear(); this.challengeArray.clear();
     p.technologies?.forEach((t) => this.techArray.push(this.fb.control(t)));
     p.features?.forEach((f) => this.featArray.push(this.fb.control(f)));
+    p.challenges?.forEach((c) => this.addChallenge(c.title || '', c.solution || ''));
 
     // Load existing images
     const proj = p as any;
@@ -140,8 +149,16 @@ export class ProjectsMgmtComponent implements OnInit {
 
   save(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
-    const data: any = { ...this.form.value, technologies: this.techArray.value, features: this.featArray.value };
-    if (!data.category) delete data.category;
+    const data: any = {
+      ...this.form.value,
+      technologies: this.techArray.value,
+      features: (this.featArray.value as string[]).map((f) => (f || '').trim()).filter(Boolean),
+      challenges: (this.challengeArray.value as { title: string; solution: string }[])
+        .map((c) => ({ title: (c.title || '').trim(), solution: (c.solution || '').trim() }))
+        .filter((c) => c.title || c.solution),
+    };
+    // "None" must clear an existing category on edit (previously it was silently kept)
+    if (!data.category) data.category = null;
 
     // Attach images
     data.thumbnail = this.thumbnailData || { url: '', publicId: '' };

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, DashboardStats, ServiceItem, SkillCategory, Experience, Project, ProjectCategory, Testimonial, ContactInfo, Profile, Hero, About, InquiryListResponse, Inquiry, Media } from '../../core/models';
+import { ApiResponse, DashboardStats, ServiceItem, SkillCategory, Experience, Project, ProjectCategory, Testimonial, ContactInfo, Profile, Hero, About, InquiryListResponse, Inquiry, Media, Credential } from '../../core/models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -116,6 +116,23 @@ export class AdminService {
   }
   deleteTestimonial(id: string): Observable<ApiResponse<any>> {
     return this.http.delete<ApiResponse<any>>(`${this.API}/testimonials/${id}`);
+  }
+
+  // Education & achievements
+  getCredentials(): Observable<Credential[]> {
+    return this.http.get<ApiResponse<Credential[]>>(`${this.API}/credentials`).pipe(map(r => r.data));
+  }
+  createCredential(data: Partial<Credential>): Observable<ApiResponse<Credential>> {
+    return this.http.post<ApiResponse<Credential>>(`${this.API}/credentials`, data);
+  }
+  updateCredential(id: string, data: Partial<Credential>): Observable<ApiResponse<Credential>> {
+    return this.http.put<ApiResponse<Credential>>(`${this.API}/credentials/${id}`, data);
+  }
+  toggleCredential(id: string): Observable<ApiResponse<Credential>> {
+    return this.http.patch<ApiResponse<Credential>>(`${this.API}/credentials/${id}/toggle`, {});
+  }
+  deleteCredential(id: string): Observable<ApiResponse<any>> {
+    return this.http.delete<ApiResponse<any>>(`${this.API}/credentials/${id}`);
   }
 
   // Contact Info

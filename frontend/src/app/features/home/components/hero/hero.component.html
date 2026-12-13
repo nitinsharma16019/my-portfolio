@@ -41,6 +41,11 @@
               <a class="btn-outline-custom btn-lg-custom" [href]="hero.secondaryCta.link" (click)="scrollTo(hero.secondaryCta.link, $event)">
                 <i class="bi bi-chat-dots"></i> {{ hero.secondaryCta.text }}
               </a>
+              @if (profile?.resumeFile?.url) {
+                <a class="cv-link" [href]="profile!.resumeFile.url" target="_blank" rel="noopener">
+                  <i class="bi bi-file-earmark-arrow-down"></i> Download CV
+                </a>
+              }
             </div>
 
             <div class="hero-proof" appScrollAnimate="320">

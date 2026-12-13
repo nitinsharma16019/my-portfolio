@@ -66,6 +66,11 @@
         }
       </div>
 
+      @if (profile?.resumeFile?.url) {
+        <a class="btn-resume" [href]="profile!.resumeFile.url" target="_blank" rel="noopener" aria-label="Download resume">
+          <i class="bi bi-file-earmark-arrow-down"></i> Resume
+        </a>
+      }
       <a class="btn-hire" href="#contact" (click)="scrollTo('#contact', $event)">
         Let's Talk <i class="bi bi-arrow-up-right"></i>
       </a>

@@ -1,4 +1,4 @@
-<section class="section-alt" id="services" aria-labelledby="services-title">
+<section class="section-alt services-section" id="services" aria-labelledby="services-title">
   <div class="container">
     <div class="section-header" appScrollAnimate>
       <span class="eyebrow"><i class="bi bi-stars"></i> Services</span>
@@ -7,32 +7,48 @@
     </div>
 
     @if (loading) {
-      <div class="row g-4">
-        @for (i of [1,2,3]; track i) {
-          <div class="col-md-6 col-lg-4"><div class="skeleton skeleton-card"></div></div>
-        }
+      <div class="bento">
+        @for (i of [1,2,3,4]; track i) { <div class="skeleton" style="height: 240px; border-radius: 24px;"></div> }
       </div>
-    } @else {
-      <div class="row g-4">
-        @for (service of services; track service._id; let i = $index) {
-          <div class="col-md-6 col-lg-4" [appScrollAnimate]="(i % 3) * 90">
-            <article class="service-card">
-              <div class="service-top">
-                <div class="service-icon" aria-hidden="true"><i class="bi" [ngClass]="service.icon || 'bi bi-gear'"></i></div>
-                <span class="service-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
-              </div>
+    } @else if (services.length) {
+      <div class="bento">
+        @for (service of services; track service._id; let i = $index; let first = $first) {
+          <article class="service-card" [class.lead]="first" [appScrollAnimate]="(i % 3) * 80">
+            <div class="card-spot" aria-hidden="true"></div>
+            <div class="service-top">
+              <div class="service-icon" aria-hidden="true"><i class="bi" [ngClass]="service.icon || 'bi-gear'"></i></div>
+              <span class="service-index">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            </div>
+
+            <div class="service-main">
+              @if (first) { <span class="lead-tag"><i class="bi bi-star-fill"></i> Most requested</span> }
               <h3 class="service-title">{{ service.title }}</h3>
               <p class="service-desc">{{ service.description }}</p>
+            </div>
+
+            <div class="service-bottom">
               @if (service.technologies?.length) {
                 <div class="service-tech">
-                  @for (tech of service.technologies; track tech) {
-                    <span class="tech-badge">{{ tech }}</span>
-                  }
+                  @for (tech of service.technologies.slice(0, first ? 8 : 4); track tech) { <span class="tech-chip">{{ tech }}</span> }
+                  @if (service.technologies.length > (first ? 8 : 4)) { <span class="tech-more">+{{ service.technologies.length - (first ? 8 : 4) }}</span> }
                 </div>
               }
-            </article>
-          </div>
+              <a href="#contact" class="service-link" (click)="scrollTo($event)" [attr.aria-label]="'Discuss ' + service.title">
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          </article>
         }
+
+        <!-- Closing CTA tile -->
+        <article class="cta-tile" [style.grid-column]="'span ' + ctaSpan" appScrollAnimate="160">
+          <div class="cta-tile-glow" aria-hidden="true"></div>
+          <div>
+            <h3>Have something else in mind?</h3>
+            <p>Custom software, integrations or a quick audit of your existing app — let's talk about what you need.</p>
+          </div>
+          <a href="#contact" class="btn-primary-custom" (click)="scrollTo($event)">Start a project <i class="bi bi-arrow-right"></i></a>
+        </article>
       </div>
     }
   </div>

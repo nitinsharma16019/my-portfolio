@@ -3,7 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
-const { apiLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter, adminLimiter } = require('./middleware/rateLimiter');
 const errorHandler = require('./middleware/errorHandler');
 const publicRoutes = require('./routes/public.routes');
 const adminRoutes = require('./routes/admin.routes');
@@ -51,7 +51,7 @@ app.use('/api/', apiLimiter);
 
 // API Routes
 app.use('/api/public', publicRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminLimiter, adminRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

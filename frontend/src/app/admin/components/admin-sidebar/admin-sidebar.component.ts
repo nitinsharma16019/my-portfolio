@@ -32,6 +32,7 @@ export class AdminSidebarComponent implements OnInit {
     { icon: 'bi bi-cpu', label: 'Skills', route: '/admin/skills' },
     { icon: 'bi bi-briefcase', label: 'Experience', route: '/admin/experience' },
     { icon: 'bi bi-folder2-open', label: 'Projects', route: '/admin/projects' },
+    { icon: 'bi bi-mortarboard', label: 'Education', route: '/admin/education' },
     { icon: 'bi bi-chat-quote', label: 'Testimonials', route: '/admin/testimonials' },
     { icon: 'bi bi-telephone', label: 'Contact Info', route: '/admin/contact' },
   ];
@@ -61,7 +62,7 @@ export class AdminSidebarComponent implements OnInit {
     const pick = (...routes: string[]) => this.menuItems.filter((m) => routes.includes(m.route));
     this.groups = [
       { label: 'Overview', items: pick('/admin/dashboard', '/admin/inquiries') },
-      { label: 'Content', items: pick('/admin/profile', '/admin/hero', '/admin/about', '/admin/services', '/admin/skills', '/admin/experience', '/admin/projects', '/admin/testimonials') },
+      { label: 'Content', items: pick('/admin/profile', '/admin/hero', '/admin/about', '/admin/services', '/admin/skills', '/admin/experience', '/admin/education', '/admin/projects', '/admin/testimonials') },
       { label: 'Settings', items: pick('/admin/contact') },
     ];
   }

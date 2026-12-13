@@ -184,6 +184,7 @@
 .theme-item-label { font-size: 0.68rem; font-weight: 600; }
 
 // ---------- CTA + mobile toggle ----------
+.btn-resume { @include btn-outline; height: 42px; padding: 0 1rem; font-size: 0.86rem; border-radius: 12px; }
 .btn-hire { @include btn-primary; height: 42px; padding: 0 1.1rem; font-size: 0.86rem; border-radius: 12px; }
 
 .mobile-toggle {

@@ -4,8 +4,7 @@ import { Observable, map, shareReplay } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   ApiResponse, Profile, Hero, About, ServiceItem,
-  SkillCategory, Experience, Project, Testimonial, ContactInfo
-} from '../../../core/models';
+  SkillCategory, Experience, Project, Testimonial, ContactInfo, Credential } from '../../../core/models';
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioService {
@@ -56,6 +55,10 @@ export class PortfolioService {
 
   getProjectBySlug(slug: string): Observable<Project> {
     return this.http.get<ApiResponse<Project>>(`${this.API}/projects/${slug}`).pipe(map(r => r.data));
+  }
+
+  getCredentials(): Observable<Credential[]> {
+    return this.cached('credentials', () => this.http.get<ApiResponse<Credential[]>>(`${this.API}/credentials`).pipe(map(r => r.data)));
   }
 
   getTestimonials(): Observable<Testimonial[]> {

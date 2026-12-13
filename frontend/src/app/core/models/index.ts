@@ -147,6 +147,10 @@ export interface Project {
   solution: string;
   features: string[];
   myContribution: string;
+  /** Short role title, e.g. "Lead Frontend Developer" */
+  role?: string;
+  /** Technical challenges and how they were solved */
+  challenges?: ProjectChallenge[];
   technologies: string[];
   category: ProjectCategory | null;
   thumbnail: MediaFile;
@@ -161,6 +165,30 @@ export interface Project {
 // ============================================
 // Testimonial
 // ============================================
+export interface ProjectChallenge {
+  title: string;
+  solution: string;
+}
+
+export type CredentialType = 'education' | 'certification' | 'achievement';
+
+/** Education, certification or achievement entry */
+export interface Credential {
+  _id?: string;
+  type: CredentialType;
+  title: string;
+  institution: string;
+  location: string;
+  startDate: string | null;
+  endDate: string | null;
+  score: string;
+  description: string;
+  credentialUrl: string;
+  icon: string;
+  isActive: boolean;
+  displayOrder: number;
+}
+
 export interface Testimonial {
   _id?: string;
   clientName: string;
@@ -232,6 +260,7 @@ export interface DashboardStats {
   recentInquiries: Inquiry[];
   /** Inquiries per month (oldest first), e.g. { month: '2026-07', count: 3 } */
   inquiryTrend?: { month: string; count: number }[];
+  credentials?: number;
 }
 
 // ============================================

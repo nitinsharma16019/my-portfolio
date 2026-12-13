@@ -112,6 +112,15 @@
   @include responsive(sm) { a { flex: 1 1 100%; } }
 }
 
+.cv-link {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  height: 54px; padding: 0 0.5rem;
+  font-weight: 600; font-size: 0.95rem; color: var(--text-secondary);
+  i { color: var(--primary-light); }
+  &:hover { color: var(--text-primary); }
+  @include responsive(sm) { flex: 1 1 100%; justify-content: center; height: 44px; }
+}
+
 .hero-proof {
   display: flex; align-items: center; flex-wrap: wrap; gap: 1.25rem 1.75rem;
   padding-top: 1.5rem;

@@ -60,7 +60,9 @@
                       <div class="screen-placeholder">
                         <span class="monogram">{{ monogram(project.title) }}</span>
                         <span class="ph-title">{{ shortTitle(project.title) }}</span>
-                        <span class="ph-lines"><i></i><i></i><i></i></span>
+                        @if (project.technologies?.length) {
+                          <span class="ph-tech">@for (t of project.technologies.slice(0, 3); track t) { <i>{{ t }}</i> }</span>
+                        }
                       </div>
                     }
                   </div>

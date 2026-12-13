@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://nitinsharma16019-portfolio.netlify.app/sitemap.xml

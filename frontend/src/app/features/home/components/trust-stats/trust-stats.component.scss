@@ -5,7 +5,7 @@
 
 .stats-panel {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--cols, 4), 1fr);
   @include card-glass;
   border-radius: $radius-xl;
   background: var(--glass-bg);

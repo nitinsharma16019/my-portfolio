@@ -8,6 +8,10 @@ const projectValidator = [
   body('isFeatured').optional().isBoolean(),
   body('isActive').optional().isBoolean(),
   body('displayOrder').optional().isInt({ min: 0 }),
+  body('role').optional({ values: 'null' }).trim().isLength({ max: 150 }),
+  body('challenges').optional().isArray().withMessage('Challenges must be an array'),
+  body('challenges.*.title').optional().trim().isLength({ max: 200 }),
+  body('challenges.*.solution').optional().trim().isLength({ max: 2000 }),
 ];
 
 const serviceValidator = [
@@ -34,6 +38,20 @@ const skillCategoryValidator = [
   body('displayOrder').optional().isInt({ min: 0 }),
 ];
 
+const credentialValidator = [
+  body('type').optional().isIn(['education', 'certification', 'achievement']).withMessage('Invalid type'),
+  body('title').trim().notEmpty().withMessage('Title is required').isLength({ max: 200 }),
+  body('institution').optional({ values: 'null' }).trim().isLength({ max: 200 }),
+  body('location').optional({ values: 'null' }).trim().isLength({ max: 120 }),
+  body('score').optional({ values: 'null' }).trim().isLength({ max: 100 }),
+  body('description').optional({ values: 'null' }).trim().isLength({ max: 1000 }),
+  body('credentialUrl').optional({ values: 'falsy' }).trim().isURL({ require_protocol: true }).withMessage('Credential link must be a full URL (https://…)'),
+  body('startDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid start date'),
+  body('endDate').optional({ values: 'falsy' }).isISO8601().withMessage('Invalid end date'),
+  body('isActive').optional().isBoolean(),
+  body('displayOrder').optional().isInt({ min: 0 }),
+];
+
 const testimonialValidator = [
   body('clientName').trim().notEmpty().withMessage('Client name is required'),
   body('content').trim().notEmpty().withMessage('Testimonial content is required'),
@@ -47,4 +65,5 @@ module.exports = {
   experienceValidator,
   skillCategoryValidator,
   testimonialValidator,
+  credentialValidator,
 };

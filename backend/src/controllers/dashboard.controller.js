@@ -4,6 +4,7 @@ const SkillCategory = require('../models/SkillCategory');
 const Experience = require('../models/Experience');
 const Inquiry = require('../models/Inquiry');
 const Testimonial = require('../models/Testimonial');
+const Credential = require('../models/Credential');
 const ApiResponse = require('../utils/ApiResponse');
 
 const TREND_MONTHS = 6;
@@ -14,7 +15,7 @@ const getStats = async (req, res, next) => {
     const now = new Date();
     const trendStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (TREND_MONTHS - 1), 1));
 
-    const [projects, services, skills, experience, testimonials, inquiryStats, recentInquiries, trendRaw] = await Promise.all([
+    const [projects, services, skills, experience, testimonials, inquiryStats, recentInquiries, trendRaw, credentials] = await Promise.all([
       Project.countDocuments(),
       Service.countDocuments(),
       SkillCategory.countDocuments(),
@@ -28,6 +29,7 @@ const getStats = async (req, res, next) => {
         { $match: { createdAt: { $gte: trendStart } } },
         { $group: { _id: { y: { $year: '$createdAt' }, m: { $month: '$createdAt' } }, count: { $sum: 1 } } },
       ]),
+      Credential.countDocuments(),
     ]);
 
     // Fill every month in the window (including empty ones) — oldest first
@@ -55,6 +57,7 @@ const getStats = async (req, res, next) => {
       inquiries: inquiryCounts,
       recentInquiries,
       inquiryTrend,
+      credentials,
     }));
   } catch (error) { next(error); }
 };

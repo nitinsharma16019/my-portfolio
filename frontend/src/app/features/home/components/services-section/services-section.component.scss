@@ -1,48 +1,134 @@
 @import 'variables';
 @import 'mixins';
 
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  @include responsive(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    .cta-tile { grid-column: 1 / -1 !important; }
+  }
+  @include responsive(md) {
+    grid-template-columns: 1fr;
+    .service-card.lead { grid-column: auto; }
+  }
+}
+
+// ---------- Service card ----------
 .service-card {
-  @include card-glass;
-  @include card-hover;
-  @include gradient-border(0);
-  height: 100%;
-  padding: 1.85rem;
+  position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-direction: column;
-  overflow: hidden;
+  min-height: 250px;
+  padding: 1.5rem;
+  border-radius: $radius-xl;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.45s $ease-out, border-color 0.45s $ease-out, box-shadow 0.45s $ease-out;
 
-  &::after {
-    content: '';
-    position: absolute; inset: -1px;
-    background: radial-gradient(420px circle at 0% 0%, rgba(var(--primary-rgb), 0.12), transparent 45%);
-    opacity: 0; transition: opacity $transition-normal;
-    pointer-events: none;
-  }
   &:hover {
-    &::before { opacity: 1; }
-    &::after { opacity: 1; }
-    .service-icon { background: var(--gradient-primary); color: #fff; border-color: transparent; transform: rotate(-6deg); }
+    transform: translateY(-5px);
+    border-color: rgba(var(--primary-rgb), 0.35);
+    box-shadow: var(--shadow-lg);
+    .card-spot { opacity: 1; }
+    .service-icon { background: var(--gradient-primary); color: #fff; border-color: transparent; transform: rotate(-6deg) scale(1.05); }
+    .service-link { background: var(--gradient-primary); color: #fff; border-color: transparent; transform: rotate(45deg); }
+  }
+
+  // Lead card: double width, gradient backdrop
+  &.lead {
+    grid-column: span 2;
+    padding: 2rem;
+    background:
+      radial-gradient(600px circle at 100% 0%, rgba(var(--primary-rgb), 0.16), transparent 55%),
+      radial-gradient(500px circle at 0% 100%, rgba(var(--secondary-rgb), 0.1), transparent 55%),
+      var(--card-bg);
+    .service-icon { width: 60px; height: 60px; font-size: 1.6rem; border-radius: 17px; background: var(--gradient-primary); color: #fff; border-color: transparent; box-shadow: 0 14px 30px -12px rgba(var(--primary-rgb), 0.8); }
+    .service-title { font-size: clamp(1.4rem, 1.1rem + 0.9vw, 1.85rem); }
+    .service-desc { font-size: 1rem; max-width: 560px; -webkit-line-clamp: 4; }
+    &::after {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse 60% 70% at 100% 0%, #000, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse 60% 70% at 100% 0%, #000, transparent 70%);
+    }
   }
 }
 
-.service-top { @include flex-between; margin-bottom: 1.5rem; }
+.card-spot {
+  position: absolute; z-index: -1; inset: 0;
+  background: radial-gradient(420px circle at 0% 0%, rgba(var(--primary-rgb), 0.1), transparent 50%);
+  opacity: 0; transition: opacity 0.45s $ease-out;
+}
 
+.service-top { @include flex-between; margin-bottom: 1.25rem; }
 .service-icon {
-  @include icon-tile(52px, 14px);
-  font-size: 1.35rem;
-  transition: all $transition-normal;
+  @include icon-tile(48px, 14px);
+  font-size: 1.3rem;
+  transition: all 0.45s $ease-out;
+}
+.service-index { font-family: $font-mono; font-size: 0.78rem; color: var(--text-muted); }
+
+.service-main { flex: 1; }
+.lead-tag {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.2rem 0.65rem; margin-bottom: 0.75rem;
+  border-radius: $radius-pill;
+  background: rgba(var(--warning-rgb), 0.12); border: 1px solid rgba(var(--warning-rgb), 0.28);
+  color: var(--warning); font-size: 0.7rem; font-weight: 700;
+}
+.service-title { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 0.5rem; }
+.service-desc {
+  font-size: 0.88rem; line-height: 1.65; margin-bottom: 1.1rem;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 
-.service-index { font-family: $font-mono; font-size: 0.8rem; color: var(--text-muted); }
-
-.service-title {
-  font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em;
-  margin-bottom: 0.65rem;
-}
-
-.service-desc { font-size: 0.93rem; margin-bottom: 1.5rem; flex: 1; }
-
-.service-tech {
-  display: flex; flex-wrap: wrap; gap: 0.4rem;
-  padding-top: 1.25rem;
+.service-bottom {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem;
+  padding-top: 1rem;
   border-top: 1px dashed var(--border-color);
 }
+.service-tech { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tech-chip {
+  padding: 0.22rem 0.6rem; border-radius: 7px;
+  background: var(--surface-bg); border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-family: $font-mono; font-size: 0.7rem; font-weight: 500;
+}
+.tech-more { font-family: $font-mono; font-size: 0.72rem; color: var(--text-muted); align-self: center; }
+
+.service-link {
+  width: 34px; height: 34px; flex-shrink: 0; @include flex-center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  transition: all 0.45s $ease-out;
+  &:focus-visible { @include focus-ring; }
+}
+
+// ---------- CTA tile ----------
+.cta-tile {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+  min-height: 250px;
+  padding: 2rem;
+  border-radius: $radius-xl;
+  border: 1px solid rgba(var(--primary-rgb), 0.3);
+  background: linear-gradient(135deg, #1B1340 0%, #0E1A3A 60%, #062B3A 100%);
+  color: #fff;
+  h3 { color: #fff; font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.45rem; }
+  p { color: rgba(255, 255, 255, 0.72); font-size: 0.92rem; margin: 0; max-width: 440px; }
+  > div { flex: 1 1 280px; }
+}
+.cta-tile-glow {
+  position: absolute; z-index: -1; right: -80px; top: -120px;
+  width: 340px; height: 340px; border-radius: 50%;
+  background: var(--gradient-primary); filter: blur(80px); opacity: 0.55;
+  animation: drift 18s ease-in-out infinite;
+}
+
+@include reduced-motion { .cta-tile-glow { animation: none; } }

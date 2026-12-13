@@ -14,6 +14,7 @@ const PAGE_TITLES: Record<string, string> = {
   skills: 'Skills',
   experience: 'Experience',
   projects: 'Projects',
+  education: 'Education & Achievements',
   testimonials: 'Testimonials',
   contact: 'Contact Info',
   inquiries: 'Inquiries',

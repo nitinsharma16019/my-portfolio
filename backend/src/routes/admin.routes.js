@@ -6,7 +6,7 @@ const { authLimiter } = require('../middleware/rateLimiter');
 
 // Validators
 const { loginValidator, changePasswordValidator } = require('../validators/auth.validator');
-const { serviceValidator, experienceValidator, skillCategoryValidator, testimonialValidator, projectValidator } = require('../validators/common.validator');
+const { serviceValidator, experienceValidator, skillCategoryValidator, testimonialValidator, projectValidator, credentialValidator } = require('../validators/common.validator');
 
 // Controllers
 const authController = require('../controllers/auth.controller');
@@ -21,6 +21,7 @@ const projectController = require('../controllers/project.controller');
 const testimonialController = require('../controllers/testimonial.controller');
 const contactController = require('../controllers/contact.controller');
 const mediaController = require('../controllers/media.controller');
+const credentialController = require('../controllers/credential.controller');
 
 // ==================== AUTH ====================
 router.post('/auth/login', authLimiter, loginValidator, validate, authController.login);
@@ -91,6 +92,15 @@ router.put('/testimonials/:id', auth, testimonialValidator, validate, testimonia
 router.delete('/testimonials/:id', auth, testimonialController.remove);
 router.patch('/testimonials/:id/toggle', auth, testimonialController.toggle);
 router.patch('/testimonials/reorder', auth, testimonialController.reorder);
+
+// ==================== EDUCATION & ACHIEVEMENTS ====================
+router.get('/credentials', auth, credentialController.getAll);
+router.patch('/credentials/reorder', auth, credentialController.reorder);
+router.get('/credentials/:id', auth, credentialController.getById);
+router.post('/credentials', auth, credentialValidator, validate, credentialController.create);
+router.put('/credentials/:id', auth, credentialValidator, validate, credentialController.update);
+router.delete('/credentials/:id', auth, credentialController.remove);
+router.patch('/credentials/:id/toggle', auth, credentialController.toggle);
 
 // ==================== CONTACT INFO ====================
 router.get('/contact-info', auth, contactController.getContactInfo);

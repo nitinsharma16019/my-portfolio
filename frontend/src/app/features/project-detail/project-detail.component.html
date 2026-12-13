@@ -77,7 +77,13 @@
                 </div>
               }
             } @else {
-              <div class="detail-image-placeholder" aria-hidden="true"><i class="bi bi-window-stack"></i></div>
+              <div class="detail-cover" aria-hidden="true">
+              <span class="cover-mono">{{ monogram }}</span>
+              <span class="cover-title">{{ shortTitle }}</span>
+              @if (project.technologies?.length) {
+                <span class="cover-tech">@for (t of project.technologies.slice(0, 4); track t) { <i>{{ t }}</i> }</span>
+              }
+            </div>
             }
           </div>
         </div>
@@ -110,6 +116,22 @@
                   }
                 </div>
               }
+              @if (project.challenges?.length) {
+                <article class="content-block">
+                  <h2><span class="block-icon"><i class="bi bi-cpu"></i></span> Technical Challenges &amp; Solutions</h2>
+                  <ol class="challenge-list">
+                    @for (c of project.challenges; track $index; let i = $index) {
+                      <li>
+                        <span class="challenge-num" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+                        <div>
+                          @if (c.title) { <h3>{{ c.title }}</h3> }
+                          @if (c.solution) { <p><span class="sol-label">Solution</span>{{ c.solution }}</p> }
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                </article>
+              }
               @if (project.features?.length) {
                 <article class="content-block">
                   <h2><span class="block-icon"><i class="bi bi-check2-all"></i></span> Key Features</h2>
@@ -130,6 +152,9 @@
                 <div class="sidebar-card">
                   <h3>Project info</h3>
                   <dl class="info-list">
+                    @if (project.role) {
+                      <div><dt>My role</dt><dd>{{ project.role }}</dd></div>
+                    }
                     @if (project.category) {
                       <div><dt>Category</dt><dd>{{ project.category.name }}</dd></div>
                     }

@@ -29,6 +29,22 @@
                 [class.is-invalid]="form.get('slug')?.touched && form.get('slug')?.invalid" />
               @if (form.get('slug')?.touched && form.get('slug')?.invalid) { <div class="invalid-feedback">Slug is required</div> }
             </div>
+            <div class="col-md-6">
+              <label class="form-label" for="p-role">My role</label>
+              <input id="p-role" class="form-control" formControlName="role" placeholder="e.g. Lead Frontend Developer" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="p-live">Live demo URL</label>
+              <input id="p-live" class="form-control" formControlName="liveUrl" placeholder="https://…"
+                [class.is-invalid]="form.get('liveUrl')?.touched && form.get('liveUrl')?.invalid" />
+              @if (form.get('liveUrl')?.touched && form.get('liveUrl')?.invalid) { <div class="invalid-feedback">Use a full link starting with https://</div> }
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="p-gh">Source code URL</label>
+              <input id="p-gh" class="form-control" formControlName="githubUrl" placeholder="https://github.com/…"
+                [class.is-invalid]="form.get('githubUrl')?.touched && form.get('githubUrl')?.invalid" />
+              @if (form.get('githubUrl')?.touched && form.get('githubUrl')?.invalid) { <div class="invalid-feedback">Use a full link starting with https://</div> }
+            </div>
             <div class="col-12">
               <label class="form-label" for="p-short">Short description</label>
               <textarea id="p-short" class="form-control" formControlName="shortDescription" rows="2" placeholder="One or two lines shown on the project card"></textarea>
@@ -46,6 +62,21 @@
             <div class="col-md-6"><label class="form-label" for="p-problem">Problem</label><textarea id="p-problem" class="form-control" formControlName="problem" rows="4"></textarea></div>
             <div class="col-md-6"><label class="form-label" for="p-solution">Solution</label><textarea id="p-solution" class="form-control" formControlName="solution" rows="4"></textarea></div>
             <div class="col-12"><label class="form-label" for="p-contrib">My contribution</label><textarea id="p-contrib" class="form-control" formControlName="myContribution" rows="3"></textarea></div>
+            <div class="col-12">
+              <label class="form-label">Technical challenges &amp; solutions</label>
+              <span class="form-hint mt-0 mb-2">The hard problems you solved — recruiters and CTOs read this section closely.</span>
+              @for (c of challengeArray.controls; track $index; let i = $index) {
+                <div class="challenge-row" [formGroup]="$any(c)">
+                  <span class="row-index">{{ i + 1 }}</span>
+                  <div class="challenge-fields">
+                    <input class="form-control form-control-sm" formControlName="title" placeholder="Challenge, e.g. Keeping video calls stable on weak networks" [attr.aria-label]="'Challenge ' + (i + 1)" />
+                    <textarea class="form-control form-control-sm" formControlName="solution" rows="2" placeholder="How you solved it and the result" [attr.aria-label]="'Solution ' + (i + 1)"></textarea>
+                  </div>
+                  <button type="button" class="icon-btn danger" (click)="challengeArray.removeAt(i)" aria-label="Remove challenge"><i class="bi bi-x-lg"></i></button>
+                </div>
+              }
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="addChallenge()"><i class="bi bi-plus"></i> Add challenge</button>
+            </div>
           </div>
         </section>
 

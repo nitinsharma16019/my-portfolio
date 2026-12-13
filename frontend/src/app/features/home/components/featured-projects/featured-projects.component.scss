@@ -184,7 +184,7 @@
 
 .screen-placeholder {
   position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
   background:
     radial-gradient(circle at 25% 20%, rgba(var(--primary-rgb), 0.2), transparent 55%),
     radial-gradient(circle at 80% 85%, rgba(var(--secondary-rgb), 0.16), transparent 50%),
@@ -198,6 +198,10 @@
     box-shadow: 0 14px 30px -12px rgba(var(--primary-rgb), 0.8);
   }
   .ph-title { font-family: $font-display; font-weight: 700; font-size: 0.95rem; color: var(--text-primary); text-align: center; padding: 0 1rem; }
+  .ph-tech {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.3rem; padding: 0 1rem;
+    i { font-style: normal; padding: 0.15rem 0.55rem; border-radius: $radius-pill; background: var(--glass-bg); border: 1px solid var(--border-color); font-family: $font-mono; font-size: 0.66rem; color: var(--text-secondary); }
+  }
   .ph-lines {
     display: none; flex-direction: column; align-items: center; gap: 6px; margin-top: 0.25rem;
     i { display: block; height: 6px; border-radius: 6px; background: var(--border-strong); }

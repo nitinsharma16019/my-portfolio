@@ -1,15 +1,26 @@
-<section class="trust-stats" id="stats" aria-label="Key numbers">
-  <div class="container">
-    <div class="stats-panel" appScrollAnimate>
-      @for (stat of stats; track stat.label; let i = $index) {
-        <div class="stat-card">
-          <div class="stat-icon" aria-hidden="true"><i [class]="stat.icon"></i></div>
-          <div>
-            <div class="stat-value">{{ stat.value }}</div>
-            <div class="stat-label">{{ stat.label }}</div>
-          </div>
-        </div>
-      }
+@if (loading || stats.length) {
+  <section class="trust-stats" id="stats" aria-label="Key numbers">
+    <div class="container">
+      <div class="stats-panel" appScrollAnimate [style.--cols]="loading ? 4 : stats.length">
+        @if (loading) {
+          @for (i of [1,2,3,4]; track i) {
+            <div class="stat-card" aria-hidden="true">
+              <div class="skeleton" style="width: 46px; height: 46px; border-radius: 13px;"></div>
+              <div class="flex-grow-1"><div class="skeleton" style="width: 60px; height: 28px; margin-bottom: 6px;"></div><div class="skeleton" style="width: 100px; height: 12px;"></div></div>
+            </div>
+          }
+        } @else {
+          @for (stat of stats; track stat.label) {
+            <div class="stat-card">
+              <div class="stat-icon" aria-hidden="true"><i [class]="stat.icon"></i></div>
+              <div>
+                <div class="stat-value">{{ stat.value }}</div>
+                <div class="stat-label">{{ stat.label }}</div>
+              </div>
+            </div>
+          }
+        }
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+}

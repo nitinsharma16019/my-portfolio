@@ -1,9 +1,24 @@
 const rateLimit = require('express-rate-limit');
 
-// General API rate limiter
+// General (public) API rate limiter.
+// Admin routes have their own, roomier limiter below, so a busy editing
+// session no longer shares a budget with public visitors.
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100,
+  skip: (req) => req.originalUrl.startsWith('/api/admin'),
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Admin panel limiter (authenticated CRUD makes many small requests)
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 600,
   message: {
     success: false,
     message: 'Too many requests. Please try again later.',
@@ -36,4 +51,4 @@ const contactLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-module.exports = { apiLimiter, authLimiter, contactLimiter };
+module.exports = { apiLimiter, adminLimiter, authLimiter, contactLimiter };

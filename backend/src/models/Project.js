@@ -10,6 +10,13 @@ const projectSchema = new mongoose.Schema(
     solution: { type: String, trim: true },
     features: [{ type: String, trim: true }],
     myContribution: { type: String, trim: true },
+    role: { type: String, trim: true, default: '' },               // e.g. "Lead Frontend Developer"
+    challenges: [                                                  // technical challenges & how they were solved
+      {
+        title: { type: String, trim: true },
+        solution: { type: String, trim: true },
+      },
+    ],
     technologies: [{ type: String, trim: true }],
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'ProjectCategory', default: null },
     thumbnail: {
